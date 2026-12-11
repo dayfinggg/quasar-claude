@@ -1,0 +1,44 @@
+{
+  "remove": ["communication", "tone", "willow_tern", "pronouns", "act_dont_rederive"],
+  "blocks": [
+    { "id": "length", "file": "writing/length.md", "before": "pronouns" },
+    { "id": "silence", "file": "writing/silence.md", "before": "pronouns" },
+    { "id": "form", "file": "writing/form.md", "before": "pronouns" },
+    { "id": "examples", "file": "writing/examples.md", "before": "pronouns" },
+    { "id": "language", "file": "writing/language.md", "before": "pronouns" },
+    { "id": "wording", "file": "tone/tone.md", "before": "pronouns" },
+    { "id": "facts", "file": "facts/facts.md", "before": "action_caution" },
+    { "id": "investigate", "file": "work/investigate.md", "before": "act_dont_rederive" },
+    { "id": "scope", "file": "work/scope.md", "before": "act_dont_rederive" },
+    { "id": "commands", "file": "work/commands.md", "before": "act_dont_rederive" },
+    { "id": "efficiency", "file": "work/efficiency.md", "before": "act_dont_rederive" },
+    { "id": "verify", "file": "work/verify.md", "before": "act_dont_rederive" },
+    { "id": "delegation", "file": "work/delegation.md", "before": "act_dont_rederive" },
+    { "id": "act", "file": "work/act.md", "before": "act_dont_rederive" },
+    { "id": "sonnet", "file": "models/sonnet.md", "before": "act_dont_rederive", "models": ["sonnet"] },
+    { "id": "opus", "file": "models/opus.md", "before": "act_dont_rederive", "models": ["opus"] },
+    { "id": "fable", "file": "models/fable.md", "before": "act_dont_rederive", "models": ["fable", "mythos"] },
+    { "id": "haiku", "file": "models/haiku.md", "before": "act_dont_rederive", "models": ["haiku"] }
+  ],
+  "tools": {
+    "defer": [
+      "Workflow",
+      "ScheduleWakeup",
+      "ListAgents",
+      "ReportFindings",
+      "mcp__claude-artifacts__publish_files",
+      "mcp__claude-artifacts__publish_version",
+      "mcp__claude-artifacts__edit_version",
+      "mcp__claude-artifacts__read_artifact",
+      "mcp__claude-artifacts__list_artifacts",
+      "mcp__claude-artifacts__get_artifact",
+      "mcp__claude-artifacts__guide",
+      "mcp__claude_ai_Claude_Docs__batch",
+      "mcp__claude_ai_Claude_Docs__guide",
+      "mcp__claude_ai_Claude_Docs__update"
+    ],
+    "describe": {
+      "WebSearch": "tools/web-search.md"
+    }
+  }
+}
