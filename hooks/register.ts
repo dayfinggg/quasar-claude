@@ -5,6 +5,7 @@ type Block = { id: string; file: string; before: string; models?: readonly strin
 type Layout = {
   remove: readonly string[]
   blocks: readonly Block[]
+  subagent: { intro: string; blocks: readonly string[]; task: string; skip: readonly string[] }
   tools: {
     defer: readonly string[]
     describe: Readonly<Record<string, string>>
@@ -45,6 +46,22 @@ export const register: Register = on => {
         ...(layout.remove.includes(section.id) ? [] : [section]),
       ]),
     }
+  })
+
+  on('agent.spawn', async ($, e, next) => {
+    const { blocks, subagent } = await layoutOf($)
+    const inheritsRules = e.resume || e.fork || e.isTeammate || e.workflow
+
+    if (inheritsRules || subagent.skip.includes(e.subagentType)) return next(e)
+
+    const files = [
+      subagent.intro,
+      ...blocks.filter(block => subagent.blocks.includes(block.id)).map(block => block.file),
+      subagent.task,
+    ]
+    const texts = await Promise.all(files.map(file => read($, file)))
+
+    return next({ ...e, prompt: [...texts, e.prompt].join('\n') })
   })
 
   on('tool.describe', async ($, e, next) => {

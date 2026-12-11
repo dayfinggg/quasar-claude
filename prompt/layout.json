@@ -21,6 +21,12 @@
     { "id": "fable", "file": "models/fable.md", "before": "act_dont_rederive", "models": ["fable", "mythos"] },
     { "id": "haiku", "file": "models/haiku.md", "before": "act_dont_rederive", "models": ["haiku"] }
   ],
+  "subagent": {
+    "intro": "subagent/intro.md",
+    "blocks": ["facts", "investigate", "scope", "code", "commands", "efficiency", "verify", "act"],
+    "task": "subagent/task.md",
+    "skip": ["web-fetch", "statusline-setup", "claude-code-guide"]
+  },
   "tools": {
     "defer": [
       "Workflow",
