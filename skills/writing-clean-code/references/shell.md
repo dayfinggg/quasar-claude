@@ -19,7 +19,7 @@ These rules add to `core.md` for shell scripts. A shell script suits short glue 
 - Name constants and exported variables in upper case and local variables in lower case, and mark constants `readonly`.
 - Write errors and diagnostics to standard error, and exit with a non-zero status on failure.
 - Put the code of a script with several functions into `main "$@"` at the end.
-- Read lines with `while IFS= read -r line`, never by looping over the output of `cat` or `ls`. Feed the loop by redirection or process substitution, since a pipe runs it in a subshell and its variables are lost.
+- Read lines with `while IFS= read -r line`, in place of a loop over the output of `cat` or `ls`. Feed the loop by redirection or process substitution, since a pipe runs it in a subshell and its variables are lost.
 
 ## Tools
 

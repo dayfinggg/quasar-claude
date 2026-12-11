@@ -11,7 +11,7 @@ These rules add to `core.md` for C# and .NET code. Follow the Microsoft C# codin
 
 ## Errors and resources
 
-- Throw an exception for a failure and never return an error code. Do not use exceptions for the normal flow, where a `TryParse` style method fits.
+- Report a failure by throwing an exception, in place of an error code. Do not use exceptions for the normal flow, where a `TryParse` style method fits.
 - Catch the specific exception that you can handle, and rethrow with `throw;` to keep the stack trace.
 - Dispose every `IDisposable` with `using`, and every `IAsyncDisposable` with `await using`.
 - Validate arguments at public entry points with the guard methods of the framework, such as `ArgumentNullException.ThrowIfNull`.

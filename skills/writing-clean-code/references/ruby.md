@@ -12,7 +12,7 @@ These rules add to `core.md` for Ruby code. Follow the community Ruby Style Guid
 
 ## Idioms
 
-- Iterate with `each`, `map`, `select`, and `reduce`, and never with `for`.
+- Iterate with `each`, `map`, `select`, and `reduce` in place of `for`.
 - Use `&.` for a value that may be nil, and `fetch` on a hash where a missing key is an error.
 - Freeze constants that hold mutable objects, and add the frozen string literal comment where the project uses it.
 - Avoid `method_missing`, `send` with input from outside, and other metaprogramming where a plain method does the job, because such code cannot be searched for.

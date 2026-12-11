@@ -11,31 +11,31 @@ The rules of this skill live in the files under `references/`, and this file onl
 
 1. Read `references/core.md` in full before the first edit. It holds the rules for every change, and the other files use its terms.
 2. Read the file for each language that you write or change, in full, before the first edit in that language.
-   - Python: `references/python.md`
-   - TypeScript, JavaScript, and Node: `references/typescript.md`
-   - React: `references/react.md`, together with `references/typescript.md`
-   - Go: `references/go.md`
-   - Rust: `references/rust.md`
-   - Java and Kotlin: `references/java-kotlin.md`
-   - C#: `references/csharp.md`
-   - C and C++: `references/cpp.md`
-   - Swift: `references/swift.md`
-   - PHP: `references/php.md`
-   - Ruby: `references/ruby.md`
-   - SQL and database schemas: `references/sql.md`
-   - Shell scripts: `references/shell.md`
+   - `references/python.md` for Python
+   - `references/typescript.md` for TypeScript, JavaScript, and Node
+   - `references/react.md` for React, together with `references/typescript.md`
+   - `references/go.md` for Go
+   - `references/rust.md` for Rust
+   - `references/java-kotlin.md` for Java and Kotlin
+   - `references/csharp.md` for C#
+   - `references/cpp.md` for C and C++
+   - `references/swift.md` for Swift
+   - `references/php.md` for PHP
+   - `references/ruby.md` for Ruby
+   - `references/sql.md` for SQL and database schemas
+   - `references/shell.md` for Shell scripts
 
    A language with no file here follows `references/core.md` and the official style guide of that language.
 3. Check the task against every line below, and read the file of each line that fits, in full, before you write that part. A function that takes input from outside or reaches outside the process fits the first two lines at least.
-   - The code calls the network, the disk, a database, or another process, or it parses input that may be malformed: `references/errors.md`
-   - The code handles input from a user or another system, credentials, file paths, SQL, HTML, or shell commands: `references/security.md`
-   - The code loops over data that can grow, queries a database, caches, runs work concurrently, or must serve more load: `references/performance.md`
-   - The task adds or reshapes a function signature, a class, a module, or a package: `references/design.md`
-   - The task starts a project or a service, or decides where code and data live and how the parts talk to each other: `references/architecture.md`
-   - You are about to add an interface, a base class, a factory, or another pattern, or the code branches on a type in several places: `references/patterns.md`
-   - The task writes or changes tests, or the code under change is hard to test: `references/testing.md`
-   - The task restructures existing code or changes code that has no tests: `references/refactoring.md`
+   - `references/errors.md` for code that calls the network, the disk, a database, or another process, or that parses input that may be malformed
+   - `references/security.md` for code that handles input from a user or another system, credentials, file paths, SQL, HTML, or shell commands
+   - `references/performance.md` for code that loops over data that can grow, queries a database, caches, runs work concurrently, or must serve more load
+   - `references/design.md` for a task that adds or reshapes a function signature, a class, a module, or a package
+   - `references/architecture.md` for a task that starts a project or a service, or decides where code and data live and how the parts talk to each other
+   - `references/patterns.md` for the moment before you add an interface, a base class, a factory, or another pattern, and for code that branches on a type in several places
+   - `references/testing.md` for a task that writes or changes tests, and for code under change that is hard to test
+   - `references/refactoring.md` for a task that restructures existing code or changes code that has no tests
 4. Write the change by the rules you read, in the style of the project.
 5. Before the report, read your diff once against the checklist at the end of `references/core.md` and fix what it finds.
 
-Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The files are short, a part of a file misses the rules that apply, and a shell command that prints several files at once is cut off at the output limit. When the task moves into a new language or a new line of step 3 later in the session, read that file then.
+Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The files are short, a part of a file misses the rules that apply, and a shell command that prints several files at once is cut off at the output limit. When the task moves into a new language or a new line of step 3 later in the session, read that file then. After the conversation is compacted, the rule files are no longer in it, so read them again before the next edit.
