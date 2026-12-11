@@ -44,15 +44,15 @@ Write every message in the Conventional Commits format.
 ## Examples
 
 ```
-fix(report): round the total to cents
+fix(cart): keep the coupon after a quantity change
 ```
 
 ```
-feat(export): add CSV export of sales rows
+feat(search): add filtering by publication date
 ```
 
 ```
-docs: fix a typo in the README
+docs: correct the install command for Windows
 ```
 
 ```
@@ -74,16 +74,17 @@ Refs: #412
 ```
 
 ```
-revert: refactor(report): simplify the total
+revert: perf(cache): reuse buffers across reads
 
-This reverts commit 3f2a91c. The simplified total added one to every
-sum.
+This reverts commit 3f2a91c. The reused buffers leaked data from one
+request into the next.
 ```
 
 ```
-fix(report): округлять сумму до копеек
+fix(auth): сохранять сессию при обновлении токена
 
-Сумма округлялась до рублей, и отчёт расходился с выпиской банка.
+Обновление токена стирало сессию, и пользователя выбрасывало на
+страницу входа каждые пятнадцать минут.
 ```
 
 ## Making the commit
