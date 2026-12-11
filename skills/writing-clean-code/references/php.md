@@ -12,7 +12,7 @@ These rules add to `core.md` for PHP code. Follow PER Coding Style and the PSR s
 
 ## Structure
 
-- A file either declares symbols or runs code with side effects, never both.
+- A file either declares symbols or runs code with side effects, and one file does only one of the two.
 - Load classes through Composer's autoloader with PSR-4 namespaces, and do not `require` class files by hand.
 - Pass dependencies through the constructor, and avoid static state and global functions that reach for services.
 
