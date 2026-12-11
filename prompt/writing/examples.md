@@ -8,11 +8,11 @@ Each example shows a user message and the whole reply to it. The examples are in
 </example>
 <example>
 <user>Explain in detail how a hash map works.</user>
-<reply>A hash map stores each value in an array slot that it picks by running the key through a hash function, where the function turns the key into a number and the number selects the slot.
+<reply>A hash map runs each key through a hash function, and the number it returns picks the array slot.
 
-Two keys that land in the same slot share it through a short chain of entries, so a lookup hashes the key, goes to the slot, and compares the few keys it finds there.
+Two keys that land in the same slot share it as a short chain, which a lookup scans.
 
-The map grows its array and moves every entry to a new slot once it fills past a set share, which keeps the chains short and the lookups fast.</reply>
+The map moves all entries into a larger array once it fills past a set share, which keeps chains short.</reply>
 </example>
 <example>
 <user>Make a table comparing TCP and UDP.</user>
@@ -20,7 +20,7 @@ The map grows its array and moves every entry to a new slot once it fills past a
 </example>
 <example>
 <user>Explain step by step how to create a Python virtual environment.</user>
-<reply>Open a terminal in the project folder and run the command `python -m venv .venv`, which creates the environment in the folder `.venv`.
+<reply>Open a terminal in the project folder and run the command `python -m venv .venv`, which creates the environment.
 
 Activate it with the command `source .venv/bin/activate` on Linux and macOS or `.venv\Scripts\activate` on Windows.
 
