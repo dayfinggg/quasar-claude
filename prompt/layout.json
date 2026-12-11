@@ -10,6 +10,7 @@
     { "id": "facts", "file": "facts/facts.md", "before": "action_caution" },
     { "id": "investigate", "file": "work/investigate.md", "before": "act_dont_rederive" },
     { "id": "scope", "file": "work/scope.md", "before": "act_dont_rederive" },
+    { "id": "code", "file": "work/code.md", "before": "act_dont_rederive" },
     { "id": "commands", "file": "work/commands.md", "before": "act_dont_rederive" },
     { "id": "efficiency", "file": "work/efficiency.md", "before": "act_dont_rederive" },
     { "id": "verify", "file": "work/verify.md", "before": "act_dont_rederive" },
