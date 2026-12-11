@@ -1,5 +1,5 @@
 ---
-name: working-on-servers
+name: servers
 description: Holds the rules for work on a running server over SSH. Use before the first remote command of every task that inspects, fixes, changes, or deploys something on a server, or on several servers or sites at once, also for one small edit, because a remote change takes effect at once, other people may be working in the same place, and the local undo does not reach it.
 ---
 

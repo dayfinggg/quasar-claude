@@ -1,5 +1,5 @@
 ---
-name: writing-tests
+name: testing
 description: Holds the rules for writing and changing automated tests. Use before the first test of every task that writes, extends, fixes, or reviews tests or sets up a test runner, in any language, also for one test, because a test whose expected value comes from what the code returns repeats the mistakes of the code.
 ---
 
@@ -19,4 +19,4 @@ The rules of this skill live in the files under `references/`, and this file onl
 5. When a test from the stated behaviour fails, the code breaks the rule. Keep the expected value, and say in the first sentence of the report which rule the code breaks. Change the code only when the task covers that.
 6. Check that the tests can fail. Break one rule in the code, see a test fail, and put the code back.
 
-Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:writing-clean-code`, so invoke that skill as well before the first edit.
+Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:coding`, so invoke that skill as well before the first edit.

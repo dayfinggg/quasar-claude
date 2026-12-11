@@ -1,5 +1,5 @@
 ---
-name: working-with-git
+name: git
 description: Holds the rules for work in Git. Use before every commit, branch, merge, rebase, push, pull request, conflict, or undo in a Git repository, also for one small commit, because these rules are stated nowhere else in the session. Leads to short rule files on splitting work into commits, commit messages in the Conventional Commits format, branches and pull requests, merging and rebasing with conflict resolution, undoing and recovery, and repository setup with ignore files, hooks, and secrets.
 ---
 

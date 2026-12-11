@@ -1,5 +1,5 @@
 ---
-name: writing-documentation
+name: documentation
 description: Holds the rules for writing documentation of software. Use before the first sentence of every task that writes or updates a README, a guide, a tutorial, reference pages, a changelog, release notes, a decision record, a runbook, or instructions for operating a service, also for one short section, because documentation written from memory names flags, paths, and steps that the project does not have.
 ---
 

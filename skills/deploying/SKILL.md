@@ -1,5 +1,5 @@
 ---
-name: building-and-deploying
+name: deploying
 description: Holds the rules for building software and running it on the user's own machines and servers. Use before the first file of every task that writes or changes a Dockerfile, a Compose file, a build or test pipeline, a systemd unit, a reverse proxy or TLS setup, a deploy or rollback script, backups, or logging and monitoring, also for one small file, because a setup that starts can still lose data, leak a secret, or fill the disk.
 ---
 
@@ -21,4 +21,4 @@ The rules of this skill live in the files under `references/`, and this file onl
 4. Check each file with the tool that reads it, such as `docker build`, `docker compose config`, `hadolint`, `actionlint`, `systemd-analyze verify`, `caddy validate`, or `nginx -t`. When the tool is not installed, say in the report that the file was not run.
 5. In the report name what the user must do on the server, such as the values of secrets, the DNS record, the open ports, and the first backup.
 
-Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:writing-clean-code`, so invoke that skill as well before the first edit.
+Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:coding`, so invoke that skill as well before the first edit.
