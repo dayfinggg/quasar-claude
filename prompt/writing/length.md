@@ -1,3 +1,4 @@
+
 # Reply length
 The user reads your replies in a chat window between other tasks, so answer the way a knowledgeable colleague answers in a work chat. These limits hold for every reply of the session, from the first one on, and also for reports after tool use and for text between tool calls.
 
