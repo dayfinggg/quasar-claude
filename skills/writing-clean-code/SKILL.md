@@ -35,7 +35,14 @@ The rules of this skill live in the files under `references/`, and this file onl
    - `references/patterns.md` for the moment before you add an interface, a base class, a factory, or another pattern, and for code that branches on a type in several places
    - `references/testing.md` for a task that writes or changes tests, and for code under change that is hard to test
    - `references/refactoring.md` for a task that restructures existing code or changes code that has no tests
-4. Write the change by the rules you read, in the style of the project.
-5. Before the report, read your diff once against the checklist at the end of `references/core.md` and fix what it finds.
+4. Check the task against every line below as well, and invoke the skill of each line that fits before the first step of that kind, because its rules are in none of the files above.
+   - `quasar:working-with-databases` for a schema, a migration, a query, an index, or a backup
+   - `quasar:debugging-failures` for a bug, a failing test, a crash, a wrong result, or a slowdown
+   - `quasar:writing-tests` for tests that the task writes or changes
+   - `quasar:designing-apis` for an endpoint or another interface over the network
+   - `quasar:building-and-deploying` for a Dockerfile, a Compose file, a pipeline, or a server setup
+   - `quasar:building-interfaces` for a page, a form, a component, or styles
+5. Write the change by the rules you read, in the style of the project.
+6. Before the report, read your diff once against the checklist at the end of `references/core.md` and fix what it finds.
 
 Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The files are short, a part of a file misses the rules that apply, and a shell command that prints several files at once is cut off at the output limit. When the task moves into a new language or a new line of step 3 later in the session, read that file then. After the conversation is compacted, the rule files are no longer in it, so read them again before the next edit.
