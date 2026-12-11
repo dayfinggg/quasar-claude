@@ -24,6 +24,7 @@ These rules cover a new branch, a push, a pull request, a merge method, a tag, a
 - Keep a pull request to one purpose and small. About a hundred changed lines review well, and a thousand are too many, so split what grows past a few hundred.
 - Write the title in the Conventional Commits format, since a squash merge turns it into the commit subject.
 - Say in the description what changes and why, how it was checked, and which issue it closes, and point out what a reviewer should look at first.
+- Bring in the fresh main branch and run the project's checks right before you open or update a pull request, because a pull request that conflicts or fails its checks is rarely merged.
 - Read your own diff before you ask for review, and open a draft while the work is unfinished.
 - Answer review comments with new commits while the review runs, so the reviewer sees what changed, and tidy the commits before the merge.
 

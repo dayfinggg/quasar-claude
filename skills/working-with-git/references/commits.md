@@ -7,6 +7,7 @@ These rules say what goes into one commit and how its message is written. They h
 - A commit holds one logical change. Its subject needs no "and", it can be reverted alone, and the project builds and passes its tests after it. Tangled commits are slow to review, and a search for the commit that broke something stops at a commit that did five things.
 - Read `git status` and `git diff` before you commit, group the changes by purpose, and make one commit for each group. A bug fix, a new feature, a refactoring, a formatting pass, and a documentation fix are five commits.
 - Keep a change in structure apart from a change in behaviour, and keep a rename or a move apart from an edit of the same file, so each diff shows one thing.
+- When a task includes commits, commit each logical step as soon as it works. One large diff split into commits afterwards groups the changes worse.
 - Put a test into the commit of the code it tests.
 - Stage by path with `git add <path>`. `git add -A` and `git add .` also stage files that nobody meant to commit.
 - When one file holds two changes, stage one of them as a patch. Write the wanted hunks of `git diff <file>` to a patch file and run `git apply --cached <patch>`, because `git add -p` waits for a keyboard.
@@ -28,7 +29,7 @@ Write every message in the Conventional Commits format.
 - The type says what kind of change the commit is. `feat` adds a capability, `fix` corrects wrong behaviour, `docs` changes documentation only, `style` changes formatting only, `refactor` changes structure and keeps behaviour, `perf` makes something faster, `test` changes tests only, `build` changes the build or dependencies, `ci` changes the pipeline, `chore` is upkeep that touches no source or test, and `revert` undoes an earlier commit.
 - The scope is optional. It is one noun for the part of the code that changed, named as the project names it, as in `fix(parser)`.
 - The description says what the commit does, in the imperative mood, with a lower-case first letter and no period at the end. Keep the whole first line within 72 characters and aim for 50, because Git and its tools show that line alone.
-- The body is optional and starts after one blank line, wrapped at 72 characters. It says why the change was needed and what was wrong before, since the diff already shows what changed. Leave it out when the first line says everything.
+- The body is optional and starts after one blank line, wrapped at 72 characters. It says why the change was needed and what was wrong before, since the diff already shows what changed. Take the reason from the task, the issue, or the failing test, because the diff does not hold it. Write no body when the first line says everything or the reason is not known.
 - A breaking change gets `!` before the colon, a footer `BREAKING CHANGE: <what breaks and what to do>`, or both.
 - A footer is a token and a value, as in `Refs: #123` or `Closes #123`. Write an issue number only when the task or the branch gives one, and never make one up.
 - For a revert write `revert: <subject of the reverted commit>` and name the commit in the body with `This reverts commit <hash>.` and the reason.
