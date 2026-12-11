@@ -1,5 +1,5 @@
 ---
-name: debugging-failures
+name: debugging
 description: Holds the method for finding the cause of a failure. Use before the first change of every task that fixes a bug, a failing or flaky test, a crash, an error message, a wrong result, a hang, or a slowdown, also when the cause looks obvious, because a fix made before the failure is reproduced tends to patch the symptom.
 ---
 
@@ -18,4 +18,4 @@ The rules of this skill live in the files under `references/`, and this file onl
 5. Run the same command again, and then the project's tests.
 6. In the report name the cause in one sentence, then the fix, then the command that shows it.
 
-Read each file whole with the Read tool, one file in each call. The code of this work also follows the skill `quasar:writing-clean-code`, so invoke that skill as well before the first edit.
+Read each file whole with the Read tool, one file in each call. The code of this work also follows the skill `quasar:coding`, so invoke that skill as well before the first edit.

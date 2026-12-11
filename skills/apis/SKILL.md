@@ -1,5 +1,5 @@
 ---
-name: designing-apis
+name: apis
 description: Holds the rules for the design of an interface that other programs call over the network. Use before the first endpoint of every task that adds or changes an HTTP or REST API, a GraphQL schema, a gRPC service, or a webhook, with its routes, status codes, errors, pagination, limits, versions, or OpenAPI description, also for one endpoint, because clients build on every detail and a later fix breaks them.
 ---
 
@@ -20,4 +20,4 @@ The rules of this skill live in the files under `references/`, and this file onl
 4. Write the interface by the rules you read.
 5. Call each endpoint that you added or changed. Try the success and each error it can return. Then try a body that is not valid, a value that is too large, and a method it does not support, and read the status, the headers, and the body of each answer.
 
-Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:writing-clean-code`, so invoke that skill as well before the first edit.
+Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:coding`, so invoke that skill as well before the first edit.

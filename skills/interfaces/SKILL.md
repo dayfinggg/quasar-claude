@@ -1,5 +1,5 @@
 ---
-name: building-interfaces
+name: interfaces
 description: Holds the rules for building a user interface for the web. Use before the first markup of every task that creates or changes a page, a form, a component, a layout, or styles, in plain HTML and CSS or in any framework, also for one small page, because a page that looks right can still fail with a keyboard, a phone, a slow network, or a wrong input.
 ---
 
@@ -21,4 +21,4 @@ The rules of this skill live in the files under `references/`, and this file onl
 4. Build the interface by the rules you read.
 5. Check it in a browser when one is at hand. Go through it with the keyboard alone, at a width of 320 pixels, at 200 percent zoom, and in the dark theme, and submit each form empty and with wrong input. When no browser is at hand, say in the report that the page was not opened.
 
-Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:writing-clean-code`, so invoke that skill as well before the first edit.
+Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:coding`, so invoke that skill as well before the first edit.

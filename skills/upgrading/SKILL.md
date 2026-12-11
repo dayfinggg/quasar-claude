@@ -1,5 +1,5 @@
 ---
-name: upgrading-dependencies
+name: upgrading
 description: Holds the rules for moving to a newer version of anything a project depends on. Use before the first step of every task that upgrades or updates a library, a package, a vendored copy, a framework, a language or runtime version, a container image, a database server, or an operating system, or that fixes a security advisory, also for one package, because a new version changes behaviour in places that no error points to.
 ---
 
@@ -19,4 +19,4 @@ The rules of this skill live in the files under `references/`, and this file onl
 5. Upgrade one step, adapt the code, and run the tests and the comparison again.
 6. In the report name each change of behaviour that the new version brought and what you did about it.
 
-Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:writing-clean-code`, so invoke that skill as well before the first edit.
+Read each file whole with the Read tool, one file in each call, and send the calls of one step together. The code of this work also follows the skill `quasar:coding`, so invoke that skill as well before the first edit.

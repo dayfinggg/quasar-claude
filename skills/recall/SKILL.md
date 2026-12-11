@@ -1,5 +1,5 @@
 ---
-name: recalling-past-sessions
+name: recall
 description: Holds the way to find what was done and decided in an earlier session. Use before the first step whenever the user points to earlier work, as in "yesterday", "last time", "the previous session", "as we did before", or "continue what we started", because the names, the choices, and the open ends of that work are in its record and a guess at them is usually wrong.
 ---
 

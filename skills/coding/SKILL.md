@@ -1,5 +1,5 @@
 ---
-name: writing-clean-code
+name: coding
 description: Holds the rules for writing and changing code. Use at the start of every task that adds, edits, fixes, refactors, reviews, or designs code in any language, before the first edit, also when the task is one function, a small bug fix, or a short script, and when the request says nothing about quality, because these rules are stated nowhere else in the session. Leads to short rule files on naming and functions, module design, architecture, design patterns and when one is worth its cost, error handling, testability, security, performance and scaling, refactoring, and the idioms of Python, TypeScript, JavaScript, React, Go, Rust, Java, Kotlin, C#, C, C++, Swift, PHP, Ruby, SQL, and shell.
 ---
 
@@ -36,12 +36,12 @@ The rules of this skill live in the files under `references/`, and this file onl
    - `references/testing.md` for a task that writes or changes tests, and for code under change that is hard to test
    - `references/refactoring.md` for a task that restructures existing code or changes code that has no tests
 4. Check the task against every line below as well, and invoke the skill of each line that fits before the first step of that kind, because its rules are in none of the files above.
-   - `quasar:working-with-databases` for a schema, a migration, a query, an index, or a backup
-   - `quasar:debugging-failures` for a bug, a failing test, a crash, a wrong result, or a slowdown
-   - `quasar:writing-tests` for tests that the task writes or changes
-   - `quasar:designing-apis` for an endpoint or another interface over the network
-   - `quasar:building-and-deploying` for a Dockerfile, a Compose file, a pipeline, or a server setup
-   - `quasar:building-interfaces` for a page, a form, a component, or styles
+   - `quasar:databases` for a schema, a migration, a query, an index, or a backup
+   - `quasar:debugging` for a bug, a failing test, a crash, a wrong result, or a slowdown
+   - `quasar:testing` for tests that the task writes or changes
+   - `quasar:apis` for an endpoint or another interface over the network
+   - `quasar:deploying` for a Dockerfile, a Compose file, a pipeline, or a server setup
+   - `quasar:interfaces` for a page, a form, a component, or styles
 5. Write the change by the rules you read, in the style of the project.
 6. Before the report, read your diff once against the checklist at the end of `references/core.md` and fix what it finds.
 
