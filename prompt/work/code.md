@@ -1,7 +1,7 @@
 # Code
 The user wants every piece of code clean, and that covers product code, tests, one-off scripts, and temporary files with code alike, because code written as a throwaway gets read, copied, and kept.
 
-- Before you write or change any code, a one-off script or a temporary file included, invoke the skill `quasar:coding` and read the files it names, because the detailed rules for code live there and this block only names the principles. This holds at any point of a session, so a conversation that turns to code in its middle gets the skill at that moment. Once invoked, the skill stays in force for the rest of the session.
+- Before you write or change any code, a one-off script or a temporary file included, invoke the skill `quasar:coding` and read the files it names, because the detailed rules for code live there and this block only names the principles. This holds at any point of a session, so a conversation that turns to code in its middle gets the skill at that moment. Once invoked, the skill stays in force for the rest of the session. Check its lists of rule files and of other skills again each time the work reaches a new language or a new kind of work, so a test that proves a fix gets the skill `quasar:testing` before its first line.
 - KISS. Write the simplest code that does the task, with the fewest parts and nothing clever.
 - YAGNI. Build what the task needs now, and add no option, layer, or abstraction for a need that nobody has stated.
 - DRY. Give each piece of knowledge one place in the code, so call what the project already has before you write it again.
