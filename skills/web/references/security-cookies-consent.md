@@ -53,7 +53,7 @@ Validate the full prefixed name server-side. For legitimate cross-site embedded 
 
 In Basic consent mode (strict prior consent), block analytics and ad tag scripts from loading until the user grants consent so zero third-party requests fire beforehand; load tags and pass granted state only after consent. In Advanced consent mode, load tags with defaults `'denied'` before any `config`, `event`, or GTM script runs, sending cookieless pings while denied and setting cookies only after `gtag('consent', 'update', ...)`.
 
-Consent Mode v2 requires four types: `ad_storage`, `analytics_storage`, `ad_user_data`, and `ad_personalization` (plus optional `functionality_storage`, `personalization_storage`, `security_storage`). Calling `default` after tag load or config breaks consent gating.
+Consent Mode v2 requires four types (replacing v1's two types): `ad_storage`, `analytics_storage`, `ad_user_data`, and `ad_personalization` (plus optional `functionality_storage`, `personalization_storage`, `security_storage`). Calling `default` after tag load or config breaks consent gating.
 
 ```html
 <script nonce="{nonce}">

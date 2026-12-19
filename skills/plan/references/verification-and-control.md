@@ -57,7 +57,7 @@ Keep each milestone update to three short elements: what just finished with its 
 
 ## Cross-provider and model routing discipline
 
-Select capability tiers and reasoning effort intentionally across campaign roles rather than running every worker on the most expensive setting. See [orchestration.md](orchestration.md) for the role-based tier matrix.
+Select capability tiers and reasoning effort intentionally across campaign roles rather than running every worker on the most expensive setting. See `references/orchestration.md` for the role-based tier matrix.
 
 When the user directs that a specific slice be handed to another provider's model (for instance, cross-model implementation or cross-provider review), honor that instruction explicitly:
 

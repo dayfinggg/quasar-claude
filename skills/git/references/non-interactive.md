@@ -15,9 +15,21 @@ Set per command or shell session, never in global config, so the user's interact
 
 In non-TTY shells `gh` already skips pagers, strips color, and fails fast; do not pass `--no-pager` to `gh` (that flag belongs to `git`, not `gh`), and use `GH_PAGER=cat` when a TTY could be allocated. Use `GIT_EDITOR=true` only per command to confirm a prepared message (`git rebase --continue`, `git cherry-pick --continue`), not globally, or `git commit` without a message fails with an empty-message error.
 
-## Messages and editorless commits
+## Messages, commits, and modern commands
 
-Each `-m` starts a new paragraph; for multi-line bodies use `-F <file>` or `-F -` with a quoted heredoc (see the `shell` skill for PowerShell here-strings). Pass `--no-edit` on `git commit --amend`, `git merge`, and `git revert`.
+Pass each `-m` as a paragraph; for multi-line bodies use `-F <file>` or `-F -` with a quoted heredoc (see the `shell` skill for PowerShell here-strings). Pass `--no-edit` on `git commit --amend`, `git merge`, and `git revert`.
+
+Keep atomic commits that build and pass tests; stage explicit paths and inspect `git diff --cached` before committing. Write an imperative, capitalized subject without a trailing period (<=50 chars, 72 hard cap), a 72-char wrapped body explaining why when non-obvious, and no type prefix unless a hook or CI requires it. Match recent commit language, or English when empty or mixed. Do not bypass hooks (`--no-verify`), disable signing, or edit global or system config; use `git -c` or env vars instead.
+
+Branch from updated remote default with `git fetch origin` and `git switch -c <topic> --no-track origin/<default>`. Check `git version` before experimental Git 2.54-2.56 commands (`git history`, `git replay`, `git add --resolved`, `git branch --delete-merged`, `git bisect start --reset-when-found`, `git config set`).
+
+| Replace | Use | Version or note |
+| --- | --- | --- |
+| `git checkout <branch>`, `-b` | `git switch`, `git switch -c` | Stable since 2.51 |
+| `git checkout -- <f>`, `reset HEAD <f>` | `git restore <f>`, `--staged <f>` | Avoids accidental branch switch |
+| `git config -l`, `<k> <v>` | `git config list`, `git config set <k> <v>` | Official syntax since 2.54 |
+| `git whatchanged`, `filter-branch` | `git log --raw`, `git filter-repo` | Deprecated / replaced |
+| `-s recursive`, manual `git gc` | omit `-s` (`ort`), `git maintenance run` | `geometric` default since 2.54 |
 
 ## Rewording, editing, and dropping older commits
 

@@ -28,9 +28,9 @@ const HAIKU_EXTRA_TOOLS = new Set(['Read', 'ToolSearch', 'ListAgents'])
 const MAX_BATCH_REMINDERS_PER_TURN = 8
 
 const SHELL_FILES_PREFIX =
-  'Use Read, Edit, Write, Grep, and Glob for all local file reads, searches, directory listings, and writes (never cat, head, tail, sed, awk, grep, find, ls, Get-Content, or heredoc writes on local files). Reserve this shell strictly for builds, tests, git/gh, databases, remote SSH, and CLI tools.\n\n'
+  'Use Read, Edit, Write, Grep, and Glob for all local file reads, searches, listings, and edits. Reserve this shell for builds, tests, git, databases, remote hosts, and CLI workflows.\n\n'
 const SKILL_FIRST_PREFIX =
-  'Before your first Read, Grep, Glob, or shell call on any task covered by a listed skill (even when project AGENTS.md or CLAUDE.md instructions are present), invoke Skill in parallel for every matching skill first.\n\n'
+  "Before editing or running commands on a task covered by a listed skill, invoke Skill in parallel for every matching skill, then read each matching file under that skill directory's references/ folder.\n\n"
 
 const COMPACT_SKILL_DESCRIPTIONS: Record<string, string> = {
   dataviz: 'Use before creating any chart, graph, plot, dashboard, stat tile, or data visualization.',
@@ -52,7 +52,7 @@ const TURN_REMINDER =
 const BATCH_REMINDER =
   'Follow <tools>, <writing_style>, <coding>, and <facts>.'
 const SILENT_PROGRESS_REMINDER =
-  'Give one brief progress update following <writing_style> before continuing.'
+  'Write one complete plain-prose status sentence in the user language following <writing_style> before continuing.'
 
 const findModelGuidance = (model: string) => {
   const lower = model.toLowerCase()
@@ -228,6 +228,7 @@ export const register: Register = on => {
 
   on('classic.PostToolBatch', async (_, e, next) => {
     const result = await next(e)
+    if (e.agentId) return result
     batchesSinceReminder += 1
     if (batchReminders >= MAX_BATCH_REMINDERS_PER_TURN) return result
     const isHaiku = currentModel.toLowerCase().includes('haiku')

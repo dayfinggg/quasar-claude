@@ -45,3 +45,10 @@ exit 0
 After dependency or config updates, read package changelogs first; if unclear, halve the lockfile or config diff against the known-good state instead of bisecting source commits.
 
 Reduce oversized inputs via delta debugging (`ddmin`, halving then quartering chunks) using a predicate tied to the exact target error. When property-based tests fail (Hypothesis, fast-check, proptest), start from the shrunk counterexample they emit.
+
+## Hypothesis discipline, probes, and upstream bugs
+
+- Probe data-handoff boundaries with values, types, and identities tagged with a unique marker (such as `DBG-7f3`), writing to stderr or a file because runners buffer stdout. Place midpoint assertions in long pipelines to binary-search state corruption.
+- After three consecutive failed hypotheses, audit base assumptions: fresh build output, actual loaded file or shadowed package path, no stale server on the port, matching env vars and cwd, and exact test filter.
+- Keep a short hypothesis log in a scratch file during long investigations and search sibling call sites for the same defect once proven.
+- Null checks for impossible states, broad catches, retries, sleeps, raised timeouts, pinned dependencies, and loosened assertions hide defects; use them only as explicit mitigations when the cause lies outside the codebase, stating what they mask. When a minimal case still fails on the latest dependency or runtime, check changelogs and issue trackers, cite the upstream issue or release, and preserve the minimal reproducer.

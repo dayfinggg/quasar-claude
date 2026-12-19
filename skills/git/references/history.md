@@ -2,7 +2,7 @@
 
 ## Rebase options and trailers
 
-Rebase onto `origin/<default>` after `git fetch origin`, not a possibly stale local branch. Use `git rebase --onto origin/main <old-base> <topic>` to move a branch off the wrong base, and `--rebase-merges` when merge commits must survive.
+Rebase onto `origin/<default>` after `git fetch origin`, not a possibly stale local branch. Use `git pull --ff-only` or `--rebase`, rebase private branches, and merge shared branches. Use `git rebase --onto origin/main <old-base> <topic>` to move a branch off the wrong base, and `--rebase-merges` when merge commits must survive.
 
 Fold fixes with `--fixup=<commit>` (content only), `--fixup=amend:<commit>` (content and message), or `--fixup=reword:<commit>` (message only), then `git rebase --autosquash <base>` (no `-i`). Check every commit builds with `git rebase --exec "<cmd>" origin/main` (runs once per squashed group). Append trailers across a rebased series with `git rebase --trailer="Key: value" <base>` (Git 2.54; implies `--force-rebase`).
 

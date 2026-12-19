@@ -47,6 +47,8 @@ RADIUS authentication was removed and MD5 logins now emit warnings (`md5_passwor
 
 ## Settings, vacuum, and diagnostics
 
+For new tables, use `bigint GENERATED ALWAYS AS IDENTITY` instead of `serial`/`bigserial`, `timestamptz` for instants, `jsonb` for structured documents, exact `numeric` or integer minor units for money, and `uuidv7()` (falling back to random UUIDv4 only when creation time must stay hidden).
+
 Unquoted identifiers fold to lowercase, so use unquoted `snake_case`. Raise `work_mem` per role or transaction rather than globally because it multiplies per sort or hash node per connection, and set `statement_timeout`, `lock_timeout`, and `idle_in_transaction_session_timeout` per role via `ALTER ROLE ... SET`. Bloat usually traces to long transactions, idle-in-transaction sessions, or inactive replication slots holding back the cleanup horizon; lower per-table `autovacuum_vacuum_scale_factor` on huge tables and lower `fillfactor` on update-heavy tables to preserve HOT updates. Use `VACUUM`, not `REPACK`, to prevent wraparound.
 
 ```sql

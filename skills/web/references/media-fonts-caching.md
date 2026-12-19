@@ -27,7 +27,7 @@ Eliminate CLS during `font-display: swap` by defining a local fallback `@font-fa
 
 ## HTTP caching (RFC 9111)
 
-Always send an explicit `Cache-Control` header because RFC 9111 lets caches apply heuristic freshness (typically ~10% of age since `Last-Modified`) when freshness directives are omitted, even on URLs with query strings. `Pragma` is deprecated and `Warning` is obsoleted by RFC 9111.
+Always send an explicit `Cache-Control` header because RFC 9111 lets caches apply heuristic freshness (typically ~10% of age since `Last-Modified`) when freshness directives are omitted, even on URLs with query strings. `Pragma` and `Expires` are superseded by `Cache-Control` (keep only for HTTP/1.0 proxies), and `Warning` is obsoleted by RFC 9111.
 
 | Response type | Recommended `Cache-Control` | Reason |
 | --- | --- | --- |

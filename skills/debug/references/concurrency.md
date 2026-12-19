@@ -2,7 +2,7 @@
 
 ## Quantifying and amplifying flakes
 
-Measure failure rate before and after a fix with `scripts/repeat.py --runs 50 --timeout 120 -- <cmd>` or native repeat flags (`go test -count=100`, Vitest `--repeats`, Playwright `--repeat-each`). With failure probability `p`, `n` clean runs still happen by luck with probability `(1 - p)^n` (a 5 percent flake passes 60 runs ~5 percent of the time); run at least 3x the pre-fix failure interval after fixing.
+Measure failure rate before and after a fix with [../scripts/repeat.py](../scripts/repeat.py) (`python <skill-dir>/scripts/repeat.py --runs 50 --timeout 60 --log <scratch>/fail.log -- <command>`; a single argument after `--` runs via the shell, so quote pipelines as one string) or native repeat flags (`go test -count=100`, Vitest `--repeats`, Playwright `--repeat-each`). With failure probability `p`, `n` clean runs still happen by luck with probability `(1 - p)^n` (a 5 percent flake passes 60 runs ~5 percent of the time); run at least 3x the pre-fix failure interval after fixing.
 
 Amplify rare flakes before diagnosing by fixing a shuffle seed, constraining cores (`taskset -c 0`, Go `-cpu 1` or `GOMAXPROCS=1`), adding parallel load, or temporarily widening a suspected race window with a short `sleep` or `yield` (remove once confirmed).
 

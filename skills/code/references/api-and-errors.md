@@ -1,5 +1,13 @@
 # API contracts and error boundaries
 
+## Architecture and module boundaries
+
+- Make illegal states unrepresentable by replacing status flags plus conditional optional fields with tagged unions, sealed hierarchies, or enums carrying data; skip heavy typestate where the type system makes it noisy.
+- Apply dependency inversion only at volatile edges (database, network, clock, randomness, vendor SDK) using consumer-owned interfaces.
+- Enforce modular-monolith boundaries with tooling rather than convention (`internal/` in Go, workspace crates in Rust, `internal` visibility in .NET, JPMS or ArchUnit in Java, `import-linter` in Python, TypeScript project references or import lints, Packwerk in Rails).
+- Use a transactional outbox when a database write and a published event must not diverge, and append units to bare numbers (`timeoutMs`, `sizeBytes`) when types omit them.
+- Default to clear efficient forms (hash lookups, batched queries, streaming or keyset pagination, reused clients with timeouts, bounded concurrency, no blocking calls on async runtimes) and profile before further optimization.
+
 ## Error handling traps
 
 - Separate bugs from expected failures: fail fast (panic, assertion, unchecked exception) on violated invariants so corrupted state never continues, and reserve typed return values or documented exceptions for expected outcomes (invalid input, missing record, timeout).

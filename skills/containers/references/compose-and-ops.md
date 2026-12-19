@@ -84,3 +84,5 @@ Execute updates in discrete, verifiable steps so failures surface before live tr
    - `docker compose logs --tail 100 --since 5m app` contains no startup errors, crash loops, or permission failures.
    - Hit live HTTP/TCP endpoints (status code, TLS, expected version) to confirm the process handles real traffic.
 6. Roll back cleanly if checks fail by restoring the previous pinned `IMAGE_TAG` (or image digest) and re-running `docker compose up -d --wait app`.
+
+For Swarm or orchestrators honoring the Compose Deploy spec, set `order: start-first` (when host ports do not collide), `failure_action: rollback`, and `monitor` windows so replacements pass health checks before old tasks stop.

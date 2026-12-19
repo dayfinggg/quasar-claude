@@ -2,7 +2,7 @@
 
 ## Core release discipline
 
-Separate components that change at different rates: application binaries, OS/runtime packages, service config, and feature flags. Release from pinned, reproducible builds with unique append-only release IDs (such as timestamps or incrementing release numbers) so rollback selects a known prior release rather than rebuilding from head. Keep runtime startup fast and handle `SIGTERM` by stopping new request intake, draining in-flight requests, or returning unfinished queue jobs cleanly so orchestrators can replace instances without errors.
+Keep development, staging, and production separate with parity across backing service engines and versions, treating production as read-only until changes pass staging and are approved. Separate components that change at different rates: application binaries, OS/runtime packages, service config, and feature flags. Release one immutable artifact from pinned, reproducible builds with unique append-only release IDs (paired with runtime config per deploy) so rollback selects a known prior release rather than rebuilding from head. Never hand-patch running code in place without tracking it in source control, and record each release with environment, commit SHA, release ID, timestamp, migration state, and verification result. Keep runtime startup fast and handle `SIGTERM` by stopping new request intake, draining in-flight requests, or returning unfinished queue jobs cleanly so orchestrators can replace instances without errors.
 
 ## Blue-green deployment
 
@@ -41,9 +41,9 @@ Categorize toggles by longevity and dynamism so temporary flags do not become pe
 
 Track an expiration date or removal task for every release and short-lived ops toggle so dead branches are deleted once rollout completes.
 
-## Docker Compose rollouts and health checks
+## Docker Compose rollouts
 
-In Compose short syntax, `depends_on` waits only for container start, not readiness. Use `healthcheck` with `depends_on` `condition: service_healthy` and deploy with `docker compose up -d --wait --wait-timeout 120`. For Swarm or orchestrators honoring the Compose Deploy spec, set `order: start-first` (when host ports do not collide), `failure_action: rollback`, and `monitor` windows so replacements pass health checks before old tasks stop. See the `containers` skill for Dockerfile hardening, full `healthcheck` tuning, bounded log inspection, and rebuild verification.
+For Docker Compose healthchecks, Swarm Deploy spec settings, bounded logs, and rebuild verification, see the `containers` skill.
 
 ## Kubernetes Deployments and probes
 

@@ -58,6 +58,8 @@ In MySQL inspect `sys.schema_unused_indexes` and `sys.schema_redundant_indexes`,
 
 ## Engine-specific indexing traps
 
+Normalize to 3NF by default and denormalize only for measured bottlenecks with an explicit sync mechanism. Enforce invariants in the database (`NOT NULL`, `CHECK`, `UNIQUE`, foreign keys with explicit `ON DELETE`, exclusion or temporal keys) and scope soft-delete uniqueness with a partial index (`WHERE deleted_at IS NULL`).
+
 PostgreSQL HOT updates fail whenever an `UPDATE` modifies any indexed column, so indexing hot fields like `last_seen_at` multiplies write cost and bloat. PostgreSQL 18 B-tree skip scan can use a composite index without a predicate on a low-cardinality leading column, though matching leading columns remains faster for hot paths. Partial indexes require a query predicate that statically implies the index `WHERE` clause (generic prepared plans with `status = $1` may miss it); MySQL lacks partial indexes, while SQLite 3.55+ allows partial indexes to be covering.
 
 Use PostgreSQL `INCLUDE` to store narrow non-key columns in leaf pages for index-only scans without altering uniqueness or order. Pick GIN with `jsonb_path_ops` for `@>`-only JSONB containment, GIN with `gin_trgm_ops` (`pg_trgm`) for `LIKE '%term%'`, GiST for ranges/exclusion/PostGIS, and BRIN only when physical order tracks the column (append-only timestamps). MySQL functional key parts (8.0.13+) require double parentheses (`CREATE INDEX idx ON t ((lower(email)))`). Filtered ANN vector queries (`pgvector`, MariaDB `VECTOR INDEX`) can return fewer rows than `LIMIT` after post-filtering, so measure recall with real filters.

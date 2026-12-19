@@ -60,7 +60,7 @@ Use a transactional outbox table (inserted in the same transaction, relayed asyn
 
 ## PostgreSQL DDL lock queue trap
 
-An `ACCESS EXCLUSIVE` DDL statement waiting behind one long transaction blocks every subsequent query queued behind it, causing a full table outage even when the DDL itself takes milliseconds. Always set a short `lock_timeout` before DDL on live tables (see `references/migrations.md`).
+An `ACCESS EXCLUSIVE` DDL statement waiting behind one long transaction blocks every subsequent query queued behind it, causing a full table outage even when the DDL itself takes milliseconds. Always set a short `lock_timeout` before DDL on live tables (see [migrations.md](migrations.md)).
 
 | Statement | Lock | Blocks reads | Blocks writes |
 | --- | --- | --- | --- |
@@ -70,4 +70,4 @@ An `ACCESS EXCLUSIVE` DDL statement waiting behind one long transaction blocks e
 | `ADD COLUMN`, `DROP COLUMN`, `SET NOT NULL`, `ALTER TYPE`, `RENAME` | `ACCESS EXCLUSIVE` | Yes | Yes |
 | `TRUNCATE`, `DROP TABLE`, `VACUUM FULL`, `CLUSTER`, plain `REPACK` | `ACCESS EXCLUSIVE` | Yes | Yes |
 
-PostgreSQL 19 enables `log_lock_waits` by default and adds `pg_stat_lock`. On any version, inspect blocking chains with `pg_blocking_pids(pid)` against `pg_stat_activity` (query in `references/postgresql.md`).
+PostgreSQL 19 enables `log_lock_waits` by default and adds `pg_stat_lock`. On any version, inspect blocking chains with `pg_blocking_pids(pid)` against `pg_stat_activity` (query in [postgresql.md](postgresql.md)).

@@ -17,6 +17,19 @@
 
 Keep dual-version scripts in 5.1 syntax and ASCII, or save non-ASCII 5.1 scripts as UTF-8 with BOM because 5.1 reads BOM-less scripts as ANSI.
 
+## Syntax traps across shells
+
+| Task | bash, zsh, Git Bash | PowerShell 7 | Windows PowerShell 5.1 |
+| --- | --- | --- | --- |
+| Run b on success | `a && b` | `a && b` | `a; if ($?) { b }` |
+| One-shot env var | `VAR=x cmd` | `$env:VAR='x'; try { cmd } finally { Remove-Item Env:VAR }` | same as 7 |
+| Discard output | `>/dev/null 2>&1` | `*> $null` | `*> $null` |
+| Native exit code | `$?` | `$LASTEXITCODE` | `$LASTEXITCODE` |
+| Real binary check | `command -v rg` | `Get-Command rg -CommandType Application` | same as 7 |
+| Literal multi-line | `<<'EOF'` ... `EOF` | `@'` ... `'@` | same as 7 |
+
+In PowerShell, `2>/dev/null` tries to create `C:\dev\null`, `export` fails, `$env:` persists for the session, and `rm -rf`, `ls -la`, `sort -u`, `where`, and `sc` hit cmdlets or aliases with different flags. Here-strings require `@'` at line end and `'@` at column zero.
+
 ## Aliases that shadow real programs
 
 PowerShell resolves aliases before external executables, so Unix names hit cmdlets with incompatible switches.

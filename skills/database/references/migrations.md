@@ -57,7 +57,7 @@ InnoDB supports `ALGORITHM=INSTANT` for adding, dropping, and renaming columns u
 
 ## SQLite, MongoDB, and ClickHouse
 
-In SQLite, check `SELECT sqlite_version()` from application code because bundled libraries often lag behind the system CLI. SQLite 3.53+ supports `ALTER TABLE ... ALTER COLUMN col SET/DROP NOT NULL` and `ADD/DROP CONSTRAINT name CHECK (...)`; for type, FK, or PK changes follow the 12-step table rebuild order in `references/sqlite.md`.
+In SQLite, check `SELECT sqlite_version()` from application code because bundled libraries often lag behind the system CLI. SQLite 3.53+ supports `ALTER TABLE ... ALTER COLUMN col SET/DROP NOT NULL` and `ADD/DROP CONSTRAINT name CHECK (...)`; for type, FK, or PK changes follow the 12-step table rebuild order in [sqlite.md](sqlite.md).
 
 In MongoDB, bump a `schemaVersion` field, read all versions in code, backfill in batches, then tighten `$jsonSchema`, finishing with `validationLevel: "constraint"` on 9.0+ once every document complies. In ClickHouse, adding columns or skipping indexes is metadata-only (run `ALTER TABLE ... MATERIALIZE INDEX` to index existing parts), while changing `ORDER BY` beyond appending columns requires a new table and `INSERT ... SELECT`.
 

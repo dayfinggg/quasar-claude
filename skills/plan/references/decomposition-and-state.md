@@ -67,7 +67,7 @@ Use JSON rather than Markdown for the stage checklist, because models are less l
 Maintain an append-only `progress.md` handoff log updated at the end of every verified stage or before stopping, so a resumed session or replacement agent understands current state without re-reading the entire workspace:
 
 ```markdown
-## YYYY-MM-DD Stage S1 verified
+### YYYY-MM-DD Stage S1 verified
 - Commit: 9a4c21e
 - Evidence: npm run test:payments (14 passed), smoke.sh exit 0
 - Active next: S2 (invoices) and S3 (refunds) in parallel
@@ -77,7 +77,7 @@ Maintain an append-only `progress.md` handoff log updated at the end of every ve
 Record architecturally significant choices (data layout, interfaces, migration trade-offs, external constraints) as lightweight Architecture Decision Records in `decisions.md`, because future turns or fresh agents otherwise blindly accept stale choices or blindly reverse load-bearing ones. Number entries monotonically and mark reversed decisions as `Superseded by ADR-NNN` instead of deleting them:
 
 ```markdown
-## ADR-001 One payments client for all modules
+### ADR-001 One payments client for all modules
 - Status: Accepted
 - Context: Three modules call the legacy gateway with separate retry and timeout settings.
 - Decision: Route every call through one client with declarative settings per operation.

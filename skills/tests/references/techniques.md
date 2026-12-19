@@ -50,3 +50,9 @@ Run mutation testing only on deterministic suites and scope it to critical modul
 | Java | PIT 1.31 | `mvn -DwithHistory test-compile org.pitest:pitest-maven:mutationCoverage` (Java 17+) |
 | Python | `mutmut` 3.10 | `mutmut run`, then `mutmut browse`; configure `[tool.mutmut]` in `pyproject.toml`; resumes interrupted runs |
 | Rust | `cargo-mutants` 27.1 | `cargo mutants --test-tool=nextest`, or `cargo mutants --in-diff git.diff` for PRs. Exit codes: `2` surviving mutants, `3` timeouts, `4` baseline failed, `5` diff mismatch. In 27.0+, CLI `--file`/`--exclude` combine with config rather than replacing it |
+
+## Test design and double discipline
+
+- Put each check at the lowest confident level: sociable unit tests with real collaborators for logic, narrow integration tests against real databases/serialization/HTTP boundaries, and minimal E2E tests for critical paths. Omit tests for trivial getters, constants, and third-party behavior.
+- Use straight-line arrange-act-assert bodies and table-driven cases; derive expected values from requirements. Use Canon TDD when requirements are clear, characterization tests before refactoring undocumented legacy code, outside-in acceptance tests for large changes, and differential tests for behavior-preserving migrations.
+- Prefer real collaborators first, then contract-tested fakes, then stubs, and mock verification only when the call itself is the behavior. Prefer dependency injection over module patching, and patch at the lookup site rather than the definition site.

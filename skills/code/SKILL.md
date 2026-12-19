@@ -5,42 +5,34 @@ description: "Guides idiomatic, secure code across languages, covering runtime v
 
 # Code
 
-## Establish the target first
+Resolve every `references/` and `scripts/` path from the directory containing this `SKILL.md` (not the repo cwd). Detailed checklists, recipes, and tables live only in the linked files below, so read every matching reference before editing or running commands.
 
-Read manifests, lock files, toolchain pins, linter configs, and CI workflows before the first edit for the target language/runtime floor, formatter config, linter rules, and test command. Target the declared floor version even when a newer idiom exists, match the surrounding idiom in existing files, and fall back to the ecosystem default from the matching language reference when unset. Check current release notes when a change depends on a recent version boundary.
+## Read before acting
 
-## Architecture and contract cues
+Combine the language file with `api-and-errors.md` and `security-and-dependencies.md` when touching public surfaces, boundaries, errors, or packages.
 
-- Make illegal states unrepresentable by replacing status flags plus conditional optional fields with tagged unions, sealed hierarchies, or enums carrying data; skip heavy typestate where the type system makes it noisy.
-- Apply dependency inversion only at volatile edges (database, network, clock, randomness, vendor SDK) using consumer-owned interfaces.
-- Enforce modular-monolith boundaries with tooling rather than convention (`internal/` in Go, workspace crates in Rust, `internal` visibility in .NET, JPMS or ArchUnit in Java, `import-linter` in Python, TypeScript project references or import lints, Packwerk in Rails).
-- Use a transactional outbox when a database write and a published event must not diverge, and append units to bare numbers (`timeoutMs`, `sizeBytes`) when types omit them.
-- Keep one response and error envelope per API surface, fail fast on broken invariants, handle each error once (never log and rethrow), and fail closed when a security check errors.
-- Default to clear efficient forms (hash lookups, batched queries, streaming or keyset pagination, reused clients with timeouts, bounded concurrency, no blocking calls on async runtimes); profile before further optimization.
-
-## Verification sequence
-
-1. Run the project formatter on changed files only so diffs stay focused.
-2. Run the linter and type checker, fixing new warnings rather than suppressing them.
-3. Run targeted tests after each vertical slice and the wider suite at the end.
-4. Inspect the diff for dead code, leftover debug output, unhandled boundary errors, leaked secrets, and test-only logic.
-
-## Reference files
-
-Open only the files matching the task.
-
-| File | Read when |
+| Task involves | Read |
 | --- | --- |
-| [references/api-and-errors.md](references/api-and-errors.md) | Designing public functions, HTTP endpoints, event schemas, CLIs, error types, or retry logic |
-| [references/security-and-dependencies.md](references/security-and-dependencies.md) | Handling untrusted input, queries, shell calls, files, URLs, secrets, passwords, logging, or packages |
-| [references/style-guides.md](references/style-guides.md) | Working in a language without a dedicated reference below |
-| [references/typescript-javascript.md](references/typescript-javascript.md) | TypeScript, JavaScript, Node.js, Deno, or Bun |
-| [references/python.md](references/python.md) | Python |
-| [references/go.md](references/go.md) | Go |
-| [references/rust.md](references/rust.md) | Rust |
-| [references/java.md](references/java.md) | Java |
-| [references/kotlin.md](references/kotlin.md) | Kotlin on JVM, Android, or Multiplatform |
-| [references/csharp.md](references/csharp.md) | C# and .NET |
-| [references/c-cpp.md](references/c-cpp.md) | C or C++ |
-| [references/php.md](references/php.md) | PHP |
-| [references/swift.md](references/swift.md) | Swift |
+| APIs, errors, retries, events, CLIs, boundaries | [references/api-and-errors.md](references/api-and-errors.md) |
+| Untrusted input, auth, secrets, logging, dependencies | [references/security-and-dependencies.md](references/security-and-dependencies.md) |
+| Unlisted language | [references/style-guides.md](references/style-guides.md) |
+| TypeScript, JavaScript, Node.js, Deno, Bun | [references/typescript-javascript.md](references/typescript-javascript.md) |
+| Python | [references/python.md](references/python.md) |
+| Go | [references/go.md](references/go.md) |
+| Rust | [references/rust.md](references/rust.md) |
+| Java | [references/java.md](references/java.md) |
+| Kotlin (JVM, Android, Multiplatform) | [references/kotlin.md](references/kotlin.md) |
+| C# and .NET | [references/csharp.md](references/csharp.md) |
+| C or C++ | [references/c-cpp.md](references/c-cpp.md) |
+| PHP | [references/php.md](references/php.md) |
+| Swift | [references/swift.md](references/swift.md) |
+
+## Baseline
+
+- Read manifests, lockfiles, toolchain pins, and linter configs first; target the declared floor version and match surrounding idioms.
+- Handle each error once without logging and rethrowing, fail fast on broken invariants, and fail closed on security errors.
+- Format changed files, run linter, type checker, and targeted tests, and inspect the diff before finishing.
+
+## Related skills
+
+Use `database` for SQL and schemas, `debug` for failing behavior, and `tests` for test strategy.
