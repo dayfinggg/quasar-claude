@@ -228,7 +228,7 @@ export const register: Register = on => {
 
   on('classic.PostToolBatch', async (_, e, next) => {
     const result = await next(e)
-    if (e.agentId) return result
+    if (e.agent_id) return result
     batchesSinceReminder += 1
     if (batchReminders >= MAX_BATCH_REMINDERS_PER_TURN) return result
     const isHaiku = currentModel.toLowerCase().includes('haiku')
