@@ -1,0 +1,10 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "quasar",
+  "version": "4.0.0",
+  "description": "Modular XML operational rules, plain-prose output style, 11 engineering skills, and context optimization hooks for Claude Code.",
+  "author": {
+    "name": "quasar"
+  },
+  "license": "MIT"
+}

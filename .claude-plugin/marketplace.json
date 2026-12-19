@@ -1,0 +1,14 @@
+{
+  "name": "quasar",
+  "description": "Operational rules, plain-prose style, curated skills, and context hooks for Claude Code.",
+  "owner": {
+    "name": "quasar"
+  },
+  "plugins": [
+    {
+      "name": "quasar",
+      "source": "./",
+      "description": "Modular XML operational rules, plain-prose output style, 11 engineering skills, and context optimization hooks for Claude Code."
+    }
+  ]
+}

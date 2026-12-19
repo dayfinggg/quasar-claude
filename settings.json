@@ -1,0 +1,62 @@
+{
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
+  "permissions": {
+    "deny": [
+      "Artifact",
+      "ArtifactComments",
+      "ArtifactData",
+      "ReportFindings"
+    ],
+    "defaultMode": "auto"
+  },
+  "skillOverrides": {
+    "artifact-design": "off",
+    "artifact-diagramming": "off",
+    "artifact-capabilities": "off",
+    "keybindings-help": "name-only",
+    "code-review": "name-only",
+    "simplify": "name-only",
+    "fewer-permission-prompts": "name-only",
+    "claude-approvals": "name-only",
+    "loop": "name-only",
+    "schedule": "name-only",
+    "eval-builder": "name-only",
+    "init": "name-only",
+    "security-review": "name-only",
+    "anthropic-skills:android-widget-builder": "name-only",
+    "anthropic-skills:computer-use": "name-only",
+    "anthropic-skills:docs": "name-only",
+    "anthropic-skills:docx": "name-only",
+    "anthropic-skills:google-workspace": "name-only",
+    "anthropic-skills:import-memory": "name-only",
+    "anthropic-skills:iphone-widget-builder": "name-only",
+    "anthropic-skills:morning": "name-only",
+    "anthropic-skills:pdf": "name-only",
+    "anthropic-skills:pptx": "name-only",
+    "anthropic-skills:xlsx": "name-only"
+  },
+  "deniedMcpServers": [
+    {
+      "serverName": "claude.ai Claude Docs"
+    }
+  ],
+  "enabledPlugins": {
+    "quasar@quasar": true
+  },
+  "extraKnownMarketplaces": {
+    "quasar": {
+      "source": {
+        "source": "github",
+        "repo": "dayfinggg/quasar-claude"
+      }
+    }
+  },
+  "language": "russian",
+  "autoCompactWindow": 1000000,
+  "autoMemoryEnabled": false,
+  "idleCompaction": false
+}
