@@ -21,10 +21,16 @@ const DEFERRED_TOOL_ENTRIES = [
   'ScheduleWakeup: Schedule a delayed wakeup timer during a turn instead of using shell sleep.',
   'Workflow: Run a Python workflow script when the user explicitly opts into a workflow.',
 ] as const
+const SHELL_TOOLS = ['Bash', 'PowerShell'] as const
 const HIGH_DRIFT_TOOLS = new Set(['WebSearch', 'WebFetch', 'Agent', 'Skill'])
 const WORK_TOOLS = new Set(['Bash', 'PowerShell', 'Edit', 'Write'])
 const HAIKU_EXTRA_TOOLS = new Set(['Read', 'ToolSearch', 'ListAgents'])
 const MAX_BATCH_REMINDERS_PER_TURN = 8
+
+const SHELL_FILES_PREFIX =
+  'Use Read, Edit, Write, Grep, and Glob for all local file reads, searches, directory listings, and writes (never cat, head, tail, sed, awk, grep, find, ls, Get-Content, or heredoc writes on local files). Reserve this shell strictly for builds, tests, git/gh, databases, remote SSH, and CLI tools.\n\n'
+const SKILL_FIRST_PREFIX =
+  'Before your first Read, Grep, Glob, or shell call on any task covered by a listed skill (even when project AGENTS.md or CLAUDE.md instructions are present), invoke Skill in parallel for every matching skill first.\n\n'
 
 const COMPACT_SKILL_DESCRIPTIONS: Record<string, string> = {
   dataviz: 'Use before creating any chart, graph, plot, dashboard, stat tile, or data visualization.',
@@ -41,9 +47,12 @@ const COMPACT_SKILL_DESCRIPTIONS: Record<string, string> = {
   'workflow-authoring': 'Reference for writing a Workflow tool script once the user opts into a workflow.',
 }
 
-const TURN_REMINDER = 'Follow <work>, <tools>, <facts>, <safety>, <coding>, and <writing_style>.'
+const TURN_REMINDER =
+  'Before your first file or shell tool call, invoke Skill in parallel for every listed skill matching this task. Use Read, Edit, Write, Grep, and Glob for local files instead of Bash or PowerShell, and follow <work>, <tools>, <facts>, <safety>, <coding>, and <writing_style>.'
 const BATCH_REMINDER =
-  'Follow <writing_style>, <coding>, and <facts> using plain prose without lists, bold headings, dashes, or prose colons.'
+  'Follow <tools>, <writing_style>, <coding>, and <facts> using dedicated file tools for local files and plain prose without lists, bold headings, dashes, or prose colons.'
+const SILENT_PROGRESS_REMINDER =
+  'Write one brief plain-prose progress sentence in the user language (no dashes, colons, lists, or bold) before continuing.'
 
 const findModelGuidance = (model: string) => {
   const lower = model.toLowerCase()
@@ -137,6 +146,18 @@ export const register: Register = on => {
     return { ...result, description: stripSourcesRule(result.description) }
   })
 
+  on('tool.describe', { tool: 'Skill' }, async (_, e, next) => {
+    const result = await next(e)
+    return { ...result, description: `${SKILL_FIRST_PREFIX}${result.description}` }
+  })
+
+  for (const tool of SHELL_TOOLS) {
+    on('tool.describe', { tool }, async (_, e, next) => {
+      const result = await next(e)
+      return { ...result, description: `${SHELL_FILES_PREFIX}${result.description}` }
+    })
+  }
+
   for (const tool of DEFERRED_TOOLS) {
     on('tool.describe', { tool }, async (_, e, next) => {
       const result = await next(e)
@@ -169,7 +190,7 @@ export const register: Register = on => {
     return { text: cleaned.length > 0 ? cleaned : null }
   })
 
-  on('prompt.attachment', { type: 'silent_turn_reminder' }, () => ({ text: null }))
+  on('prompt.attachment', { type: 'silent_turn_reminder' }, () => ({ text: SILENT_PROGRESS_REMINDER }))
   on('prompt.attachment', { type: 'total_tokens_reminder' }, () => ({ text: null }))
 
   on('classic.SessionStart', async (_, e, next) => {
