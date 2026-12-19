@@ -48,11 +48,11 @@ const COMPACT_SKILL_DESCRIPTIONS: Record<string, string> = {
 }
 
 const TURN_REMINDER =
-  'Before your first file or shell tool call, invoke Skill in parallel for every listed skill matching this task. Use Read, Edit, Write, Grep, and Glob for local files instead of Bash or PowerShell, and follow <work>, <tools>, <facts>, <safety>, <coding>, and <writing_style>.'
+  'Follow <work>, <tools>, <facts>, <safety>, <coding>, and <writing_style>.'
 const BATCH_REMINDER =
-  'Follow <tools>, <writing_style>, <coding>, and <facts> using dedicated file tools for local files and plain prose without lists, bold headings, dashes, or prose colons.'
+  'Follow <tools>, <writing_style>, <coding>, and <facts>.'
 const SILENT_PROGRESS_REMINDER =
-  'Write one brief plain-prose progress sentence in the user language (no dashes, colons, lists, or bold) before continuing.'
+  'Give one brief progress update following <writing_style> before continuing.'
 
 const findModelGuidance = (model: string) => {
   const lower = model.toLowerCase()
