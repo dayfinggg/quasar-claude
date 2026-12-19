@@ -25,7 +25,7 @@ const SHELL_TOOLS = ['Bash', 'PowerShell'] as const
 const HIGH_DRIFT_TOOLS = new Set(['WebSearch', 'WebFetch', 'Agent', 'Skill'])
 const WORK_TOOLS = new Set(['Bash', 'PowerShell', 'Edit', 'Write'])
 const HAIKU_EXTRA_TOOLS = new Set(['Read', 'ToolSearch', 'ListAgents'])
-const MAX_BATCH_REMINDERS_PER_TURN = 8
+const MAX_BATCH_REMINDERS_PER_TURN = 20
 
 const SHELL_FILES_PREFIX =
   'Use Read, Edit, Write, Grep, and Glob for all local file reads, searches, listings, and edits. Reserve this shell for builds, tests, git, databases, remote hosts, and CLI workflows.\n\n'
@@ -236,7 +236,7 @@ export const register: Register = on => {
     const hasHighDrift = e.tool_calls.some(call => HIGH_DRIFT_TOOLS.has(call.tool_name))
     const hasWork = e.tool_calls.some(call => WORK_TOOLS.has(call.tool_name))
     const hasHaikuExtra = isHaiku && e.tool_calls.some(call => HAIKU_EXTRA_TOOLS.has(call.tool_name))
-    const workCadence = isSonnet || isHaiku ? 1 : 3
+    const workCadence = isSonnet || isHaiku ? 2 : 3
     const shouldRemind =
       (hasHighDrift && batchesSinceReminder >= 2) ||
       (hasWork && batchesSinceReminder >= workCadence) ||
