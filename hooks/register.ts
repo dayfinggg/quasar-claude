@@ -231,12 +231,14 @@ export const register: Register = on => {
     batchesSinceReminder += 1
     if (batchReminders >= MAX_BATCH_REMINDERS_PER_TURN) return result
     const isHaiku = currentModel.toLowerCase().includes('haiku')
+    const isSonnet = currentModel.toLowerCase().includes('sonnet')
     const hasHighDrift = e.tool_calls.some(call => HIGH_DRIFT_TOOLS.has(call.tool_name))
     const hasWork = e.tool_calls.some(call => WORK_TOOLS.has(call.tool_name))
     const hasHaikuExtra = isHaiku && e.tool_calls.some(call => HAIKU_EXTRA_TOOLS.has(call.tool_name))
+    const workCadence = isSonnet || isHaiku ? 1 : 3
     const shouldRemind =
       (hasHighDrift && batchesSinceReminder >= 2) ||
-      (hasWork && batchesSinceReminder >= 3) ||
+      (hasWork && batchesSinceReminder >= workCadence) ||
       (hasHaikuExtra && batchesSinceReminder >= 2)
     if (!shouldRemind) return result
     batchReminders += 1
