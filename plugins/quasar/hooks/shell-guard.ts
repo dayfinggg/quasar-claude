@@ -55,7 +55,6 @@ const PS_NEW_ITEM = /\b(?:New-Item|ni)\b[^\r\n;]*-Value\b/i
 const PS_NEW_ITEM_PATH = /-(?:Path|LiteralPath)\s+(['"]?[^\s;|&'"]+['"]?)/i
 
 const BASH_HD_TEST = new RegExp(BASH_HD)
-const BASH_HD_DELIM = /(?<!<)<<(?!<)-?\s*(?:\\([A-Za-z_][\w-]*)|(['"]?)([A-Za-z_][\w-]*)\2)/
 const BASH_HD_WRITE = new RegExp(
   `(?:\\bcat\\b[^\\r\\n|&;]*${BASH_HD}[^\\r\\n]*(?:${BASH_TARGET}|\\|\\s*${BASH_TEE})|\\bcat\\s+${BASH_TARGET}[^\\r\\n]*${BASH_HD}|\\b${BASH_TEE}[^\\r\\n]*${BASH_HD}|(?:^|[;&|\\r\\n]\\s*)${BASH_TARGET}[^\\r\\n]*${BASH_HD})`,
   'i',
@@ -97,9 +96,18 @@ const PY_TEXT_WRITE = /\.write_text\s*\(/
 const PY_BYTES_WRITE = /\.write_bytes\s*\(/
 const JS_WRITE = /\b(?:writeFileSync|writeFile|appendFileSync)\b|\bBun\.write\b/
 const PHP_WRITE = /\bfile_put_contents\s*\(|\bfopen\s*\([^)\r\n,]+,\s*['"](?:[waxc]|r\+)/
-const PY_LANG = new RegExp(`\\b(?:python3?|py)\\b[^\\r\\n;]*(?:\\s-c\\b|${BASH_HD})`, 'i')
-const JS_LANG = new RegExp(`\\b(?:node|bun)\\b[^\\r\\n;]*(?:\\s-(?:e|p)\\b|--(?:eval|print)\\b|${BASH_HD})`, 'i')
-const PHP_LANG = new RegExp(`\\bphp\\b[^\\r\\n;]*(?:\\s-r\\b|${BASH_HD})`, 'i')
+const PY_LANG = new RegExp(
+  `\\b(?:python3?|py)\\b(?:[^\\r\\n;]*\\s-c\\b|(?:\\s+(?:-[a-zA-Z]+|-))*\\s*${BASH_HD})`,
+  'i',
+)
+const JS_LANG = new RegExp(
+  `\\b(?:node|bun)\\b(?:[^\\r\\n;]*\\s-(?:e|p)\\b|[^\\r\\n;]*\\s--(?:eval|print)\\b|(?:\\s+(?:-[a-zA-Z0-9-]+|-))*\\s*${BASH_HD})`,
+  'i',
+)
+const PHP_LANG = new RegExp(
+  `\\bphp\\b(?:[^\\r\\n;]*\\s-r\\b|(?:\\s+(?:-[a-zA-Z]+|-))*\\s*${BASH_HD})`,
+  'i',
+)
 
 const MAX_SHORT_PEEK_LINES = 30
 const ALLOW: ShellGuardVerdict = { allow: true }
@@ -248,23 +256,57 @@ function stripPsHeredocs(command: string): string {
   return out.join('\n')
 }
 
+function findBashHeredocDelims(line: string): string[] {
+  const delims: string[] = []
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i]
+    if (ch === '\\' && i + 1 < line.length) {
+      i += 1
+      continue
+    }
+    if (ch === "'" || ch === '"') {
+      i = skipBashQuoted(line, i)
+      continue
+    }
+    if (ch === '#' && (i === 0 || /\s/.test(line[i - 1] ?? ''))) break
+    if (ch === '<' && line[i + 1] === '<' && line[i + 2] !== '<' && line[i - 1] !== '<') {
+      let j = i + 2
+      if (line[j] === '-') j += 1
+      while (j < line.length && /[ \t]/.test(line[j] ?? '')) j += 1
+      if (j >= line.length) break
+      let delim = ''
+      const q = line[j]
+      if (q === "'" || q === '"') {
+        const close = line.indexOf(q, j + 1)
+        if (close > j + 1) {
+          delim = line.slice(j + 1, close)
+          i = close
+        }
+      } else {
+        if (q === '\\') j += 1
+        const start = j
+        while (j < line.length && /[\w-]/.test(line[j] ?? '')) j += 1
+        delim = line.slice(start, j)
+        i = j - 1
+      }
+      if (/^[A-Za-z_][\w-]*$/.test(delim)) delims.push(delim)
+    }
+  }
+  return delims
+}
+
 function stripBashHeredocs(command: string): string {
-  let delim: string | null = null
+  const pending: string[] = []
   return command
     .replace(/\r\n/g, '\n')
     .split('\n')
     .filter((line) => {
-      if (delim !== null) {
-        if (line.trim() !== delim) return false
-        delim = null
-        return true
+      if (pending.length > 0) {
+        if (line.trim() === pending[0]) pending.shift()
+        return false
       }
-      const unquotedLine = stripQuoted(line, true)
-      const m = BASH_HD_DELIM.exec(unquotedLine)
-      if (m) {
-        const rawMatch = BASH_HD_DELIM.exec(line)
-        delim = rawMatch?.[1] ?? rawMatch?.[3] ?? m[1] ?? m[3] ?? null
-      }
+      const found = findBashHeredocDelims(line)
+      if (found.length > 0) pending.push(...found)
       return true
     })
     .join('\n')
