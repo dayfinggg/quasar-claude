@@ -1,7 +1,7 @@
 Write the summary in the user's primary conversation language keeping paths, symbols, commands, flags, versions, URLs, failing tests, schema changes, and errors verbatim. Drop resolved exploration first so standing rules, targets, artifact state, and open work survive intact.
 
 <standing_rules>
-Record the user's primary language plus a one-line anchor for sparse one-sentence formatted progress updates alongside tool calls, BLUF ASD-STE100 prose in 1-2 short paragraphs (5 sentences max), zero headings, bold, unrequested lists or tables, count/deferral openers, code comments, prose colons (keep clock times like 12:40, timestamps, ratios, ports, URLs), semicolons, em/en dashes, or guillemets, using `#L` links, inline code, and straight `""`. Copy task goals, invariants, edge cases, active user constraints, and active skill names verbatim tagged `[user]`, `[system]`, or `[active-skill]`.
+Record the user's primary language plus a one-line anchor for sparse one-sentence formatted progress updates alongside tool calls, BLUF ASD-STE100 prose in 1-2 short paragraphs (5 sentences max), zero headings, bold, unrequested lists or tables, count/deferral openers, code comments, prose colons (keep clock times like 12:40, timestamps, ratios, ports, URLs, commit prefixes, exact quotations), semicolons, em/en dashes, or guillemets, using `#L` links, inline code, and straight `""`. Copy task goals, invariants, edge cases, active user constraints, and active skill names verbatim tagged `[user]`, `[system]`, or `[active-skill]`.
 </standing_rules>
 
 <artifact_trail>

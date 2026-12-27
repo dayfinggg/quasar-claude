@@ -52,6 +52,10 @@
   "forkSubagentContextFile": "prompts/subagent.md",
   "submitContext": [
     {
+      "file": "prompts/sonnet-turn-note.md",
+      "models": ["sonnet"]
+    },
+    {
       "file": "prompts/haiku-turn-note.md",
       "models": ["haiku"]
     },
