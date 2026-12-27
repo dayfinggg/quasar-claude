@@ -2,6 +2,7 @@ import type { CoreEngineInterface, On } from 'claude-code'
 
 import { createConfigCache, loadConfig, type TrimConfig } from './config.js'
 import {
+  acceptsRuleSections,
   appendMissingDeferredTools,
   collectDeferredTools,
   composePromptSections,
@@ -9,6 +10,7 @@ import {
   filterSkillListing,
   isHiddenMcpTool,
   mergeCompactInstructions,
+  selectRuleSections,
   selectSubmitContext,
   shouldDeferTool,
   stripBashFirstGuidance,
@@ -20,6 +22,8 @@ import {
   isHumanPromptOrigin,
   recordSubmittedPromptScript,
 } from './label-guard.js'
+import { rewriteReply } from './reply-punctuation.js'
+import { createRuleTracker, saveRules, takeOutdatedRules } from './rule-refresh.js'
 import { evaluateShellCommand, keepCheckExitCode } from './shell-guard.js'
 
 const POST_COMPACT_SKILL_NOTE =
@@ -80,6 +84,7 @@ function appendAdditionalContext<R extends { readonly additionalContext?: string
 export function register(on: On): void {
   const configCache = createConfigCache()
   const scriptCache = createSessionScriptCache()
+  const ruleTracker = createRuleTracker()
 
   on('prompt.section', async ($, e, next) =>
     (await loadConfig($, configCache)).removeSections.has(e.name) ? { text: null } : next(e),
@@ -87,7 +92,9 @@ export function register(on: On): void {
 
   on('prompt.compose', async ($, e, next) => {
     const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
-    const sections = composePromptSections(cfg, res.sections, e.model, e.traits, e.promptModel, e.outputStyle)
+    const rules = acceptsRuleSections(e.traits, e.outputStyle) ? selectRuleSections(cfg, e.model, e.promptModel) : []
+    if (rules.length > 0) ruleTracker.isInPrompt = true
+    const sections = composePromptSections(cfg, res.sections, rules)
     return sections ? { sections } : res
   }).catch(($, e, next) => next(e))
 
@@ -136,12 +143,20 @@ export function register(on: On): void {
 
   on('prompt.submit', async ($, e, next) => {
     if (e.command || e.isMeta || !isHumanPromptOrigin(e.origin)) return next(e)
-    const cfg = await loadConfig($, configCache)
+    const [cfg, model] = await Promise.all([loadConfig($, configCache), $.session.model()])
     if (cfg.guardToolLabelLanguage) await recordSubmittedPromptScript($, scriptCache, e.text)
-    if (cfg.submitContext.length === 0) return next(e)
-    const matched = selectSubmitContext(cfg, await $.session.model())
-    return matched.length > 0 ? next({ ...e, context: [...(e.context ?? []), ...matched] }) : next(e)
+    const outdatedRules = await takeOutdatedRules($, ruleTracker, selectRuleSections(cfg, model))
+    const added = [...(outdatedRules ? [outdatedRules] : []), ...selectSubmitContext(cfg, model)]
+    return added.length > 0 ? next({ ...e, context: [...(e.context ?? []), ...added] }) : next(e)
   }).catch(($, e, next) => next(e))
+
+  on('turn.step', async function* ($, e, next) {
+    const isReply = e.agentId === undefined && ruleTracker.isInPrompt
+    if (!isReply || !(await loadConfig($, configCache)).fixReplyPunctuation) return yield* next(e)
+    const stream = next(e)
+    yield* rewriteReply(stream)
+    return stream.result
+  })
 
   on('classic.PreToolUse', { tool: ['PowerShell', 'Bash'] }, async ($, e, next) => {
     const cfg = await loadConfig($, configCache)
@@ -180,6 +195,10 @@ export function register(on: On): void {
 
   on('classic.SessionStart', async ($, e, next) => {
     const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    if (!e.agent_id && e.source !== 'resume' && e.source !== 'fork') {
+      ruleTracker.isPromptFresh = true
+      if (e.source === 'compact') await saveRules($, selectRuleSections(cfg, await $.session.model()))
+    }
     if (e.source !== 'compact') return res
     const withSubagent = e.agent_id
       ? appendAdditionalContext(res, selectSubagentContext(cfg, e.agent_type))

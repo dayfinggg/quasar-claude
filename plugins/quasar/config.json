@@ -52,6 +52,10 @@
   "forkSubagentContextFile": "prompts/subagent.md",
   "submitContext": [
     {
+      "file": "prompts/opus-turn-note.md",
+      "models": ["opus"]
+    },
+    {
       "file": "prompts/sonnet-turn-note.md",
       "models": ["sonnet"]
     },
@@ -68,8 +72,10 @@
   "guardShellFileOps": true,
   "keepCheckExitCode": true,
   "guardToolLabelLanguage": true,
+  "fixReplyPunctuation": true,
   "removeAttachments": [
-    "total_tokens_reminder"
+    "total_tokens_reminder",
+    "silent_turn_reminder"
   ],
   "deferTools": [
     "Artifact",

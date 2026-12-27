@@ -15,24 +15,29 @@ export function matchesModel(models: readonly string[] | undefined, model: strin
   return models.some((f) => lower.includes(f.toLowerCase()))
 }
 
+export function selectRuleSections(
+  config: TrimConfig,
+  model: string,
+  promptModel?: string,
+): readonly PromptComposeSection[] {
+  const hasMatch = config.appendSections.some((e) => e.models?.length && matchesModel(e.models, model))
+  const target = hasMatch || !promptModel ? model : promptModel
+  return config.appendSections.filter((e) => matchesModel(e.models, target)).map((e) => e.section)
+}
+
+export const acceptsRuleSections = (
+  traits: readonly string[],
+  outputStyle?: { readonly isKeepingCodingInstructions: boolean } | null,
+): boolean => !traits.includes('bare') && outputStyle?.isKeepingCodingInstructions !== false
+
 export function composePromptSections(
   config: TrimConfig,
   sections: readonly PromptComposeSection[],
-  model: string,
-  traits: readonly string[],
-  promptModel?: string,
-  outputStyle?: { readonly isKeepingCodingInstructions: boolean } | null,
+  rules: readonly PromptComposeSection[],
 ): readonly PromptComposeSection[] | null {
   const kept = sections.filter((s) => !config.removeSections.has(s.id))
-  if (traits.includes('bare') || outputStyle?.isKeepingCodingInstructions === false || !config.appendSections.length) {
-    return kept.length === sections.length ? null : kept
-  }
-  const hasMatch = config.appendSections.some((e) => e.models?.length && matchesModel(e.models, model))
-  const target = hasMatch || !promptModel ? model : promptModel
   const seen = new Set(kept.map((s) => s.id))
-  const added = config.appendSections
-    .filter((e) => matchesModel(e.models, target) && !seen.has(e.section.id) && seen.add(e.section.id))
-    .map((e) => e.section)
+  const added = rules.filter((s) => !seen.has(s.id))
   return added.length > 0 || kept.length !== sections.length ? [...kept, ...added] : null
 }
 

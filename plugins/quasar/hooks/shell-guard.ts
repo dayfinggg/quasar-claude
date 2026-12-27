@@ -74,8 +74,13 @@ const BASH_LOOP_EXEMPT =
   /\bsleep\s+[\d.]|\.env(?:\.\w+)?\b|\.log\b|\.jsonl\b|\bwc\s+-[lwc]|\/proc\/|\/sys\/|\bssh\b|\bdocker\b|\bcurl\b|\bgh\s+api\b|\bpdftotext\b|\bgrep\s+-q\b/i
 const BASH_AGGREGATOR_PIPE =
   /\|\s*(?:wc|sort|uniq|sha(?:1|256|512)sum|md5sum|cksum|base64|tr|grep|egrep|fgrep|rg|jq|yq|awk|python3?|node|ssh|xargs)\b/i
-const BASH_MULTI_CAT = new RegExp(
-  `(?:^|[;&|\\r\\n]\\s*)cat\\s+(?:(?:--\\s+)|(?:-[a-zA-Z]+\\s+))*(?:${BASH_SRC_TOK}\\s+)+${BASH_SRC_TOK}(\\s*(?:$|2>&1|[;&|\\r\\n].*))`,
+const BASH_READ_FLAGS = '(?:--\\s+|-[a-zA-Z]+\\d*\\s+(?:\\+?\\d+\\s+)?|[-+]\\d+\\s+)*'
+const BASH_MULTI_READ = new RegExp(
+  `(?:^|[;&|\\r\\n]\\s*)(?:cat|head|tail|nl)\\s+${BASH_READ_FLAGS}(?:${BASH_SRC_TOK}\\s+)+${BASH_SRC_TOK}(\\s*(?:$|2>&1|[;&|\\r\\n].*))`,
+  'i',
+)
+const BASH_LONE_READ = new RegExp(
+  `^(?:(?:cat|head|tail|nl)\\s+${BASH_READ_FLAGS}|sed\\s+-n\\s+\\S+\\s+)(${BASH_SRC_TOK})(?:\\s+2>\\S+)?$`,
   'i',
 )
 const BASH_SED_READ = new RegExp(
@@ -128,13 +133,13 @@ const DENY_PS_WRITE = deny(
   'Use Edit (including replace_all for repeated matches) or Write instead of PowerShell file writers, here-strings, or inline patchers so diffs, exact-match checks, and checkpoints stay intact.',
 )
 const DENY_PS_READ = deny(
-  'Use parallel Read, Glob, or Grep calls instead of PowerShell file-reading loops or multi-file Get-Content so you get line numbers and Edit read tracking without double-reads.',
+  'Use parallel Read, Glob, or Grep calls instead of PowerShell file-reading loops or several files printed by one command so you get line numbers and Edit read tracking without double-reads.',
 )
 const DENY_BASH_WRITE = deny(
   'Use Edit (including replace_all) or Write instead of Bash heredoc writers, sed -i, or inline script patchers so diffs, exact-match checks, and checkpoints stay intact.',
 )
 const DENY_BASH_READ = deny(
-  'Use parallel Read calls (and Glob or Grep when available) instead of Bash file-reading loops, large sed -n or cat|head dumps (> 30 lines), or multi-file cat so you get line numbers and Edit read tracking.',
+  'Use parallel Read calls (and Glob or Grep when available) instead of Bash file-reading loops, large sed -n or cat|head dumps (> 30 lines), or several files printed by one command so you get line numbers and Edit read tracking.',
 )
 
 const unquote = (s: string): string => s.trim().replace(/^(["'])([\s\S]*)\1$/, '$2').trim()
@@ -591,6 +596,7 @@ function evaluatePowerShell(command: string): ShellGuardVerdict {
   const stagedVars = new Set<string>()
   const bomVars = new Set<string>()
   const credVars = new Set<string>()
+  const printed = new Set<string>()
   for (const stmt of splitStatements(h, false)) {
     const noComments = stripComments(stmt, false)
     const code = stripQuoted(noComments, false)
@@ -636,7 +642,9 @@ function evaluatePowerShell(command: string): ShellGuardVerdict {
       if (paths.length >= 2 && paths.some((p) => !isExemptFile(p))) return DENY_PS_READ
       if (paths.length === 1) {
         const s = unquote(paths[0] ?? '')
-        if (s.includes('*') && !isExemptFile(s) && SOURCE_FILE.test(s)) return DENY_PS_READ
+        if (isExemptFile(s) || !SOURCE_FILE.test(s)) continue
+        if (!code.includes('|')) printed.add(s)
+        if (s.includes('*') || printed.size > 1) return DENY_PS_READ
       }
     }
   }
@@ -654,8 +662,8 @@ function hasBashReadLoop(rawStmt: string, codeStmt: string): boolean {
   return BASH_FIND_EXEC_READ.test(codeStmt)
 }
 
-function isMultiFileBashCat(noComments: string): boolean {
-  const m = BASH_MULTI_CAT.exec(noComments)
+function isMultiFileBashRead(noComments: string): boolean {
+  const m = BASH_MULTI_READ.exec(noComments)
   if (!m) return false
   const tail = m[1] ?? ''
   if (BASH_AGGREGATOR_PIPE.test(tail)) return false
@@ -703,6 +711,7 @@ function hasRemoteLocalWritePipe(noComments: string, code: string): boolean {
 
 function evaluateBash(command: string, depth = 0): ShellGuardVerdict {
   const h = stripBashHeredocs(command)
+  const printed = new Set<string>()
   for (const stmt of splitStatements(h, true)) {
     const noComments = stripComments(stmt, true)
     const code = stripQuoted(noComments, true)
@@ -720,9 +729,12 @@ function evaluateBash(command: string, depth = 0): ShellGuardVerdict {
     const payload = BASH_HD_TEST.test(code) ? command : noComments
     const isWrite = BASH_HD_WRITE.test(code) || BASH_SED_PERL.test(code) || hasInlineWriter(code, payload)
     if (isWrite) return DENY_BASH_WRITE
+    const lone = unquote(BASH_LONE_READ.exec(noComments.trim())?.[1] ?? '')
+    if (lone && !isExemptFile(lone)) printed.add(lone)
     if (
+      printed.size > 1 ||
       hasBashReadLoop(noComments, code) ||
-      isMultiFileBashCat(noComments) ||
+      isMultiFileBashRead(noComments) ||
       isLargeBashSedRead(noComments) ||
       isLargeBashCatSlice(noComments)
     ) {
