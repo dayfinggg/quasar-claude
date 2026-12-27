@@ -1,0 +1,191 @@
+import type { CoreEngineInterface, On } from 'claude-code'
+
+import { createConfigCache, loadConfig, type TrimConfig } from './config.js'
+import {
+  appendMissingDeferredTools,
+  collectDeferredTools,
+  composePromptSections,
+  filterMcpInstructions,
+  filterSkillListing,
+  isHiddenMcpTool,
+  mergeCompactInstructions,
+  selectSubmitContext,
+  shouldDeferTool,
+  stripBashFirstGuidance,
+} from './filters.js'
+import {
+  createSessionScriptCache,
+  guardToolLabelLanguage,
+  invalidateSessionOnLoad,
+  isHumanPromptOrigin,
+  recordSubmittedPromptScript,
+} from './label-guard.js'
+import { evaluateShellCommand } from './shell-guard.js'
+
+const LABEL_GUARD_TOOLS = [
+  'PowerShell',
+  'Bash',
+  'Agent',
+  'TaskCreate',
+  'TaskUpdate',
+  'SendMessage',
+  'Monitor',
+  'MarkChapter',
+  'ScheduleWakeup',
+  'McpEvents',
+  'PauseGoal',
+  'TodoWrite',
+] as const
+
+export async function listAvailableToolNames($: CoreEngineInterface): Promise<ReadonlySet<string>> {
+  return new Set((await $.tool.list()).map((t) => t.name))
+}
+
+export async function listMcpServerKeys(
+  $: CoreEngineInterface,
+): Promise<ReadonlySet<string> | undefined> {
+  try {
+    const servers = new Set<string>()
+    for (const tool of await $.tool.list()) {
+      if (!tool.mcp && !tool.name.startsWith('mcp__')) continue
+      if (!tool.name.startsWith('mcp__')) continue
+      const rest = tool.name.slice(5)
+      const sep = rest.lastIndexOf('__')
+      const server = sep > 0 ? rest.slice(0, sep) : rest.split('__', 1)[0]
+      if (server) servers.add(server)
+    }
+    return servers
+  } catch {
+    return undefined
+  }
+}
+
+function selectSubagentContext(cfg: TrimConfig, agentType?: string): string | null {
+  if (agentType === 'fork') return cfg.forkSubagentContext ?? cfg.subagentContext
+  return cfg.subagentContext
+}
+
+function appendSubagentContext<R extends { readonly additionalContext?: string[] }>(
+  res: R,
+  text: string | null,
+): R {
+  if (!text) return res
+  const existing = res.additionalContext ?? []
+  return existing.includes(text) ? res : { ...res, additionalContext: [...existing, text] }
+}
+
+export function register(on: On): void {
+  const configCache = createConfigCache()
+  const scriptCache = createSessionScriptCache()
+
+  on('prompt.section', async ($, e, next) =>
+    (await loadConfig($, configCache)).removeSections.has(e.name) ? { text: null } : next(e),
+  ).catch(($, e, next) => next(e))
+
+  on('prompt.compose', async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    const sections = composePromptSections(cfg, res.sections, e.model, e.traits, e.promptModel, e.outputStyle)
+    return sections ? { sections } : res
+  }).catch(($, e, next) => next(e))
+
+  on('tool.offer', async ($, e, next) =>
+    isHiddenMcpTool(await loadConfig($, configCache), e.tool) ? { isOffered: false } : next(e),
+  ).catch(($, e, next) => next(e))
+
+  on('tool.describe', async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    const description = cfg.toolDescriptions.get(e.tool)
+    const needsAvailable = cfg.deferWhenPresent.has(e.tool) && !isHiddenMcpTool(cfg, e.tool)
+    const available = needsAvailable ? await listAvailableToolNames($) : new Set<string>()
+    const isDeferred = shouldDeferTool(cfg, e.tool, available)
+    if (description === undefined && !isDeferred) return res
+    return {
+      ...res,
+      ...(description !== undefined ? { description } : {}),
+      ...(isDeferred ? { isDeferred: true } : {}),
+    }
+  }).catch(($, e, next) => next(e))
+
+  on('prompt.attachment', async ($, e, next) =>
+    (await loadConfig($, configCache)).removeAttachments.has(e.type) ? { text: null } : next(e),
+  ).catch(($, e, next) => next(e))
+
+  on('prompt.attachment', { type: 'auto_mode' }, async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    return cfg.stripAutoModeBashFirst && res.text ? { text: stripBashFirstGuidance(res.text) } : res
+  }).catch(($, e, next) => next(e))
+
+  on('prompt.attachment', { type: 'deferred_tools_delta' }, async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    if (!res.text) return res
+    return { text: appendMissingDeferredTools(res.text, collectDeferredTools(cfg, await listAvailableToolNames($))) }
+  }).catch(($, e, next) => next(e))
+
+  on('prompt.attachment', { type: 'mcp_instructions_delta' }, async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    return res.text ? { text: filterMcpInstructions(cfg, res.text, await listMcpServerKeys($)) } : res
+  }).catch(($, e, next) => next(e))
+
+  on('prompt.attachment', { type: 'skill_listing' }, async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    return res.text ? { text: filterSkillListing(cfg, res.text) } : res
+  }).catch(($, e, next) => next(e))
+
+  on('prompt.submit', async ($, e, next) => {
+    if (e.command || e.isMeta || !isHumanPromptOrigin(e.origin)) return next(e)
+    const cfg = await loadConfig($, configCache)
+    if (cfg.guardToolLabelLanguage) await recordSubmittedPromptScript($, scriptCache, e.text)
+    if (cfg.submitContext.length === 0) return next(e)
+    const matched = selectSubmitContext(cfg, await $.session.model())
+    return matched.length > 0 ? next({ ...e, context: [...(e.context ?? []), ...matched] }) : next(e)
+  }).catch(($, e, next) => next(e))
+
+  on('classic.PreToolUse', { tool: ['PowerShell', 'Bash'] }, async ($, e, next) => {
+    const cfg = await loadConfig($, configCache)
+    if (cfg.guardShellFileOps) {
+      const verdict = evaluateShellCommand(e.tool, e.command)
+      if (!verdict.allow) return { deny: verdict.deny }
+    }
+    return next(e)
+  }).catch(($, e, next) => next(e))
+
+  on('classic.PostToolUse', { tool_name: [...LABEL_GUARD_TOOLS] }, async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    return cfg.guardToolLabelLanguage
+      ? guardToolLabelLanguage($, scriptCache, e.tool_name, e.tool_input, e.session_id, res)
+      : res
+  }).catch(($, e, next) => next(e))
+
+  on('classic.PostToolUseFailure', { tool_name: [...LABEL_GUARD_TOOLS] }, async ($, e, next) => {
+    if (e.is_interrupt === true) return next(e)
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    return cfg.guardToolLabelLanguage
+      ? guardToolLabelLanguage($, scriptCache, e.tool_name, e.tool_input, e.session_id, res)
+      : res
+  }).catch(($, e, next) => next(e))
+
+  on('classic.SubagentStart', async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    return appendSubagentContext(res, selectSubagentContext(cfg, e.agent_type))
+  }).catch(($, e, next) => next(e))
+
+  on('classic.SessionStart', async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    if (e.source !== 'compact' || !e.agent_id) return res
+    return appendSubagentContext(res, selectSubagentContext(cfg, e.agent_type))
+  }).catch(($, e, next) => next(e))
+
+  on('session.compact', async ($, e, next) => {
+    const cfg = await loadConfig($, configCache)
+    const extra = e.agentId !== undefined
+      ? (cfg.subagentCompactInstructions ?? cfg.compactInstructions)
+      : cfg.compactInstructions
+    return extra ? next({ ...e, instructions: mergeCompactInstructions(e.instructions, extra) }) : next(e)
+  }).catch(($, e, next) => next(e))
+
+  on('session.load', async ($, e, next) => {
+    const res = await next(e)
+    invalidateSessionOnLoad(scriptCache, e, res)
+    return res
+  }).catch(($, e, next) => next(e))
+}

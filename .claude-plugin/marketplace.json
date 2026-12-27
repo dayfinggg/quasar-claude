@@ -1,0 +1,14 @@
+{
+  "name": "quasar-marketplace",
+  "description": "Quasar runtime optimization and workflow plugin for Claude Code.",
+  "owner": {
+    "name": "dayfinggg"
+  },
+  "plugins": [
+    {
+      "name": "quasar",
+      "source": "./plugins/quasar",
+      "description": "Trims startup context noise, routes subagents by task and cost, enforces native file tools, and provides seven domain skills."
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "removePromptSections": [
+    "pronouns",
+    "llm_rnd_capabilities",
+    "model_guidance",
+    "env_info_simple",
+    "original_works",
+    "endconv_deferred_hint",
+    "total_tokens"
+  ],
+  "appendSystemSections": [
+    {
+      "id": "quasar:common",
+      "file": "prompts/common.md"
+    },
+    {
+      "id": "quasar:opus-5-6",
+      "file": "prompts/opus-5-6.md",
+      "models": ["opus"]
+    },
+    {
+      "id": "quasar:sonnet-5-6",
+      "file": "prompts/sonnet-5-6.md",
+      "models": ["sonnet"]
+    },
+    {
+      "id": "quasar:fable-5-2",
+      "file": "prompts/fable-5-2.md",
+      "models": ["fable", "mythos"]
+    },
+    {
+      "id": "quasar:haiku-5-5",
+      "file": "prompts/haiku-5-5.md",
+      "models": ["haiku"]
+    }
+  ],
+  "compactInstructionsFile": "prompts/compact.md",
+  "subagentCompactInstructionsFile": "prompts/compact-subagent.md",
+  "subagentContextFiles": [
+    "prompts/common.md",
+    "prompts/subagent.md"
+  ],
+  "forkSubagentContextFile": "prompts/subagent.md",
+  "submitContext": [
+    {
+      "file": "prompts/haiku-turn-note.md",
+      "models": ["haiku"]
+    },
+    {
+      "file": "prompts/fable-turn-note.md",
+      "models": ["fable", "mythos"]
+    }
+  ],
+  "stripAutoModeBashFirst": true,
+  "guardShellFileOps": true,
+  "guardToolLabelLanguage": true,
+  "removeAttachments": [
+    "silent_turn_reminder",
+    "total_tokens_reminder"
+  ],
+  "deferTools": [
+    "Artifact",
+    "Workflow",
+    "ScheduleWakeup",
+    "ReportFindings",
+    "ListAgents"
+  ],
+  "deferWhenPresent": {
+    "Bash": "PowerShell"
+  },
+  "overrideToolDescriptions": {
+    "PowerShell": "instructions/PowerShell.md",
+    "Bash": "instructions/Bash.md",
+    "WebSearch": "instructions/WebSearch.md",
+    "WebFetch": "instructions/WebFetch.md",
+    "Skill": "instructions/Skill.md"
+  },
+  "hideMcpToolPrefixes": [
+    "mcp__claude-artifacts__",
+    "mcp__claude_ai_Claude_Docs__",
+    "mcp__claude_ai_Claude_Fleets__",
+    "mcp__plugin_claude-platform_docs__"
+  ],
+  "hideMcpInstructions": [
+    "claude-artifacts",
+    "claude.ai Claude Docs",
+    "claude.ai Claude Fleets",
+    "plugin:claude-platform:docs"
+  ],
+  "hideBuiltinSkills": [
+    "artifact-capabilities",
+    "artifact-design",
+    "artifact-diagramming",
+    "claude-api",
+    "claude-approvals",
+    "claude-in-chrome",
+    "code-review",
+    "dataviz",
+    "eval-builder",
+    "fewer-permission-prompts",
+    "init",
+    "keybindings-help",
+    "loop",
+    "plugin-authoring",
+    "run",
+    "run-skill-generator",
+    "schedule",
+    "security-review",
+    "ship",
+    "ship-local",
+    "simplify",
+    "steward",
+    "update-config",
+    "verify",
+    "workflow-authoring"
+  ],
+  "hideSkillPrefixes": [
+    "anthropic-skills:",
+    "claude_ai_"
+  ]
+}

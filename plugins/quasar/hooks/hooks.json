@@ -1,0 +1,4 @@
+{
+  "description": "Zero-loss session startup context trimming",
+  "modules": ["./register.ts"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "quasar",
+  "version": "1.0.0",
+  "description": "Trims startup context noise, routes subagents by task and cost, enforces native file tools, and provides seven domain skills.",
+  "author": {
+    "name": "dayfinggg"
+  },
+  "repository": "https://github.com/dayfinggg/quasar-claude",
+  "license": "MIT"
+}
