@@ -55,7 +55,6 @@
   "guardShellFileOps": true,
   "guardToolLabelLanguage": true,
   "removeAttachments": [
-    "silent_turn_reminder",
     "total_tokens_reminder"
   ],
   "deferTools": [

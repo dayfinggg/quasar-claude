@@ -1,8 +1,8 @@
-Executes PowerShell 7+ (`pwsh`) commands on Windows for terminal operations (`git`, package managers, builds, tests, runtime checks, cleanup, system queries).
-
 <tool_routing>
-Batch dedicated tools in parallel in one turn for project, test, or scratch files over PowerShell loops, here-strings (`@'...'@`, `@"..."@`), `.NET` I/O, or throwaway `%TEMP%` Python, Node, or PowerShell patcher and splitter scripts (`Read` over `Get-Content` or `foreach` loops, `Glob` over `Get-ChildItem -Recurse`, `Grep` over `Select-String`, `Edit` including `replace_all` for repeated matches over `[IO.File]`, `.Replace()`, `Set-Content`, `Out-File`, temporary patcher scripts, or inline patch functions, and `Write` over here-string redirection for new project, test, or scratch scripts). Parallel `Read`, `Glob`, and `Grep` run concurrently in one turn, `Read` supplies line numbers and `Edit` read tracking (zero double-reads), and `Edit` or `Write` keep exact-match checks, diffs, overwrite guards, and rewind checkpoints. Touch files via PowerShell only for non-UTF-8 or binary files, masking `.env` secrets, or deleting temp files.
+Always use dedicated `Read`, `Edit` (including `replace_all`), `Write`, `Glob`, and `Grep` in parallel for local project, test, or scratch files instead of PowerShell `Get-Content` loops, multi-file `Get-Content`/`cat`/`type`, here-string file writers (`@'...'@`, `@"..."@`), `[IO.File]`/`.Replace()`/`Set-Content`/`Out-File` patchers, or throwaway `%TEMP%` scripts. `Read` returns exact line numbers and `Edit` read tracking, and `Edit` or `Write` keep exact-match checks, diffs, overwrite guards, and rewind checkpoints. Touch files via PowerShell only for non-UTF-8 or binary files, masking `.env` secrets, or deleting temp files.
 </tool_routing>
+
+Executes PowerShell 7+ (`pwsh`) commands on Windows for terminal operations (`git`, package managers, builds, tests, runtime checks, cleanup, system queries).
 
 <shell_behavior>
 `pwsh` supports `&&` and `||`, defaults encoding to UTF-8 without BOM, runs `-NoProfile`, and applies process-scope `-ExecutionPolicy Bypass` to `.ps1` scripts. POSIX tools (`grep`, `sed`, `awk`) may be absent, `find` may hit `system32\find.exe`, and `bash` on `PATH` may point to WSL over Git Bash, so check binaries with `Get-Command` first.

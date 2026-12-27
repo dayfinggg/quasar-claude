@@ -47,6 +47,7 @@ const PS_VAL_FLAG =
 const PS_NEW_ITEM = /\b(?:New-Item|ni)\b[^\r\n;]*-Value\b/i
 const PS_NEW_ITEM_PATH = /-(?:Path|LiteralPath)\s+(['"]?[^\s;|&'"]+['"]?)/i
 
+const BASH_HD_TEST = new RegExp(BASH_HD)
 const BASH_HD_DELIM = /(?<!<)<<(?!<)-?\s*(?:\\([A-Za-z_][\w-]*)|(['"]?)([A-Za-z_][\w-]*)\2)/
 const BASH_HD_WRITE = new RegExp(
   `(?:\\bcat\\b[^\\r\\n|&;]*${BASH_HD}[^\\r\\n]*(?:${BASH_TARGET}|\\|\\s*${BASH_TEE})|\\bcat\\s+${BASH_TARGET}[^\\r\\n]*${BASH_HD}|\\b${BASH_TEE}[^\\r\\n]*${BASH_HD}|(?:^|[;&|\\r\\n]\\s*)${BASH_TARGET}[^\\r\\n]*${BASH_HD})`,
@@ -62,6 +63,14 @@ const BASH_LOOP_EXEMPT =
   /\bsleep\s+[\d.]|\.env(?:\.\w+)?\b|\.log\b|\.jsonl\b|\bwc\s+-[lwc]|\/proc\/|\/sys\/|\bssh\b|\bdocker\b|\bcurl\b|\bgh\s+api\b|\bpdftotext\b|\bgrep\s+-q\b/i
 const BASH_MULTI_CAT = new RegExp(
   `(?:^|[;&|\\r\\n]\\s*)cat\\s+(?:(?:--\\s+)|(?:-[a-zA-Z]+\\s+))*(?:${BASH_SRC_TOK}\\s+)+${BASH_SRC_TOK}(?:\\s*$|\\s*(?:[;&|\\r\\n]|2>&1))`,
+  'i',
+)
+const BASH_SED_READ = new RegExp(
+  `(?:^|[;&\\r\\n]\\s*)sed\\s+(?:-[a-zA-Z]*n[a-zA-Z]*\\s+|-(?:e|E|r)\\s+)*['"]?\\d+(?:,\\d+|,\\$)?p['"]?\\s+${BASH_SRC_TOK}(?:\\s*$|\\s*(?:[;&|\\r\\n]|2>&1))`,
+  'i',
+)
+const BASH_CAT_SLICE = new RegExp(
+  `(?:^|[;&\\r\\n]\\s*)cat\\s+(?:(?:--\\s+)|(?:-[a-zA-Z]+\\s+))*${BASH_SRC_TOK}\\s*\\|\\s*(?:head|tail|nl|cut)\\b`,
   'i',
 )
 
@@ -86,7 +95,7 @@ const DENY_BASH_WRITE = deny(
   'Use Edit (including replace_all) or Write instead of Bash heredoc writers, sed -i, or inline script patchers so diffs, exact-match checks, and checkpoints stay intact.',
 )
 const DENY_BASH_READ = deny(
-  'Use parallel Read, Glob, or Grep calls instead of Bash file-reading loops or multi-file cat so you get line numbers and Edit read tracking.',
+  'Use parallel Read calls (and Glob or Grep when available) instead of Bash file-reading loops, sed -n or cat|head slices, or multi-file cat so you get line numbers and Edit read tracking.',
 )
 
 const unquote = (s: string): string => s.trim().replace(/^(["'])([\s\S]*)\1$/, '$2').trim()
@@ -493,10 +502,19 @@ function evaluateBash(command: string): ShellGuardVerdict {
   for (const stmt of splitStatements(h, true)) {
     const code = stripQuoted(stmt, true)
     if (REMOTE_EXEC.test(code)) continue
-    const hasInlineWriter = INLINE_WRITERS.some(([lang, write]) => lang.test(code) && write.test(command))
+    const hasInlineWriter = INLINE_WRITERS.some(
+      ([lang, write]) => lang.test(code) && write.test(BASH_HD_TEST.test(code) ? command : stmt),
+    )
     const isWrite = BASH_HD_WRITE.test(code) || BASH_SED_PERL.test(code) || hasInlineWriter
     if (isWrite) return DENY_BASH_WRITE
-    if (hasBashReadLoop(code) || BASH_MULTI_CAT.test(stmt)) return DENY_BASH_READ
+    if (
+      hasBashReadLoop(code) ||
+      BASH_MULTI_CAT.test(stmt) ||
+      (BASH_SED_READ.test(stmt) && !PS_EXEMPT_FILE.test(stmt)) ||
+      (BASH_CAT_SLICE.test(stmt) && !PS_EXEMPT_FILE.test(stmt))
+    ) {
+      return DENY_BASH_READ
+    }
   }
   return ALLOW
 }

@@ -2,7 +2,7 @@ import type { PromptComposeSection } from 'claude-code'
 
 import type { TrimConfig } from './config.js'
 
-const BASH_FIRST = /^(?:You can do much of|Do) your work through the (?:Bash|PowerShell) tool\b/
+const BASH_FIRST = /^(?:You can do much of|Do) your work through the (?:Bash|PowerShell) tool\b|\bthrough the (?:Bash|PowerShell) tool\b[^\n]*(?:\bread files with cat\b|\bGet-Content\b|\bheredocs\b)/i
 const AUTO_MODE_HEADER = /^While [^\r\n:]+ mode is active:$/i
 const SKILL_BOUNDARY = /\n(?=- [^\s:()]+(?::[^\s:()]+)*(?: \([^)\n]+\))?: )/u
 const SKILL_LINE = /^- ([^\s:()]+(?::[^\s:()]+)*(?: \([^)\n]+\))?): /u
