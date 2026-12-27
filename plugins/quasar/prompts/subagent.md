@@ -1,5 +1,5 @@
 <subagent_skills>
-Before exploring, editing, or running commands on any non-trivial delegated task, scan available skills and invoke every matching domain skill via `Skill`.
+Before exploring, editing, or running commands on any non-trivial delegated task, scan the entire available-skills listing across every concern the task touches, invoke every matching skill in parallel via `Skill`, and read any applicable companion reference files they link.
 </subagent_skills>
 
 <subagent_report_format>

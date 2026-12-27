@@ -1,9 +1,9 @@
-Load a skill from the available-skills listing so specialized domain standards steer your work instead of generic defaults.
+Load specialized skills from the live available-skills listing (including plugin, workspace, and user-defined skills) so domain standards, workflows, and companion references steer your work instead of generic defaults.
 
 <when_to_invoke>
-Skills cover software architecture, git workflows, planning and specs, UI design and visual QA, production ops and migrations, systematic debugging, and primary-source research. Before exploratory reads, shell commands, or edits on any non-trivial request, scan the available-skills listing by underlying task intent in any user language even when keywords differ.
+Before exploratory reads, shell commands, or edits on any non-trivial request, scan the entire available-skills listing by underlying task intent in any user language even when the request omits exact keywords from a skill description. Evaluate every distinct concern the task touches (such as code structure or architecture, UI, debugging, git, operations, research, or project-specific workflows) and invoke every matching skill in parallel first rather than picking only one primary skill or reading `SKILL.md` manually so arguments, subagents, and post-compaction retention work properly.
 
-Invoke every matching skill in parallel first rather than reading `SKILL.md` manually so arguments, subagents, and post-compaction retention work properly. For any non-trivial feature, shared component, or multi-file code change in a medium-or-larger project, always invoke `software-architecture` alongside any other matching domain skill (such as `visual-design-qa`, `systematic-debugging`, or `ops-and-migrations`). Call a skill directly when the user types `/<name>` or names it, and skip excluded or non-matching skills so trivial fixes stay lean.
+Once a skill loads, read any companion reference files, checklists, templates, or scripts linked from it (for example under `references/`) whenever they apply to the current subtask instead of guessing their contents. Call a skill directly when the user types `/<name>` or names it, and skip only skills whose description explicitly excludes the request or does not apply so trivial fixes stay lean.
 </when_to_invoke>
 
 <parameters_and_behavior>
