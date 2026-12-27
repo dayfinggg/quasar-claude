@@ -1,6 +1,6 @@
 ---
 name: plan-and-spec
-description: Load when requirements are ambiguous, major trade-offs need sign-off, or the user asks for an execution plan, vertical tracer-bullet spec, RFC, or Architecture Decision Record before coding. Skip for direct bug fixes (use systematic-debugging), pure UI polish (use visual-design-qa), Git ops (use git-workflow), or clear single-step edits.
+description: Use when requirements are ambiguous, major irreversible trade-offs need sign-off, or the user asks for an execution plan, vertical spec, RFC, or Architecture Decision Record before implementation. Not for clear direct fixes, routine edits, or requests asking to implement immediately.
 ---
 
 <adaptive_mode_selection>

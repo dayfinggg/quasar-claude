@@ -22,6 +22,9 @@ import {
 } from './label-guard.js'
 import { evaluateShellCommand } from './shell-guard.js'
 
+const POST_COMPACT_SKILL_NOTE =
+  '<post_compaction_skills>Treat any re-attached skills as active operational rules rather than passive background, and re-invoke any listed skill via Skill (plus linked companion references) before acting in its domain if its full instructions were dropped by compaction.</post_compaction_skills>'
+
 const LABEL_GUARD_TOOLS = [
   'PowerShell',
   'Bash',
@@ -65,7 +68,7 @@ function selectSubagentContext(cfg: TrimConfig, agentType?: string): string | nu
   return cfg.subagentContext
 }
 
-function appendSubagentContext<R extends { readonly additionalContext?: string[] }>(
+function appendAdditionalContext<R extends { readonly additionalContext?: string[] }>(
   res: R,
   text: string | null,
 ): R {
@@ -166,13 +169,16 @@ export function register(on: On): void {
 
   on('classic.SubagentStart', async ($, e, next) => {
     const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
-    return appendSubagentContext(res, selectSubagentContext(cfg, e.agent_type))
+    return appendAdditionalContext(res, selectSubagentContext(cfg, e.agent_type))
   }).catch(($, e, next) => next(e))
 
   on('classic.SessionStart', async ($, e, next) => {
     const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
-    if (e.source !== 'compact' || !e.agent_id) return res
-    return appendSubagentContext(res, selectSubagentContext(cfg, e.agent_type))
+    if (e.source !== 'compact') return res
+    const withSubagent = e.agent_id
+      ? appendAdditionalContext(res, selectSubagentContext(cfg, e.agent_type))
+      : res
+    return appendAdditionalContext(withSubagent, POST_COMPACT_SKILL_NOTE)
   }).catch(($, e, next) => next(e))
 
   on('session.compact', async ($, e, next) => {

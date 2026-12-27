@@ -1,6 +1,6 @@
 ---
 name: software-architecture
-description: Load before any non-trivial coding task in a medium-or-larger codebase (implementing features, designing or refactoring frontend or backend modules, shared components, services, APIs, schemas, domain models, or multi-file code changes, including alongside UI, debugging, operations, or other domain skills). Covers Ousterhout deep modules, Functional Core, parse-don't-validate, boundary security, and testable seams. Skip only for trivial one-line fixes, typo tweaks, config-only edits, or pure CSS styling with no code structure changes.
+description: Use when implementing features, modifying or refactoring frontend or backend modules, shared components, services, APIs, schemas, or multi-file code in any non-trivial codebase, even alongside UI, debugging, research, or ops work. Not for single-line typo fixes, pure copy edits, or config-only tweaks.
 ---
 
 <scope_and_calibration>

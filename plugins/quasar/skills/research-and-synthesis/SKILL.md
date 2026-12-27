@@ -1,6 +1,6 @@
 ---
 name: research-and-synthesis
-description: Load before multi-source web investigation, version or API verification, fact-checking contested claims, or multi-option trade-off comparisons across coding, infrastructure, product, or hardware topics. Skip for local repo edits, server rollouts (use ops-and-migrations), local architecture (use software-architecture), or trivial single-step lookups.
+description: Use when a task asks to find the best modern approach, verify current versions, APIs, limits, pricing, or docs, fact-check claims, or compare tools and patterns on the web, even when paired with local coding, UI, or ops work. Not for tasks answered solely from local files or a single trivial lookup.
 ---
 
 <discovery_budget_and_prior_art>

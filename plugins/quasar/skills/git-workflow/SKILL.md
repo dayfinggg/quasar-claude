@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: Load before staging, committing, rebasing, merging, opening pull requests, bisecting regressions, untangling branches, or inspecting large repository diffs and logs. Covers atomic commits, conflict resolution, recovery, worktrees, and releases. Skip for normal code edits, architecture design (use software-architecture), or debugging without Git history ops (use systematic-debugging).
+description: Use when staging, committing, rebasing, merging, resolving conflicts, opening pull requests, bisecting regressions, managing branches, tags, releases, or worktrees, or inspecting large repository diffs and history, even alongside coding or debugging. Not for code edits without Git history or branch operations.
 ---
 
 <scope_and_calibration>

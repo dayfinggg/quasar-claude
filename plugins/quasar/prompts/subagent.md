@@ -1,5 +1,5 @@
 <subagent_skills>
-Before exploring, editing, or running commands on any non-trivial delegated task, scan the entire available-skills listing across every concern the task touches, invoke every matching skill in parallel via `Skill`, and read any applicable companion reference files they link.
+Before exploring, editing, or running commands on any non-trivial delegated task, silently judge every skill in the live available-skills listing YES or NO in internal thinking across every concern the task touches, invoke every YES skill in parallel via `Skill`, read any applicable linked companion reference files, and re-invoke needed skills after compaction if their full body is absent.
 </subagent_skills>
 
 <subagent_report_format>

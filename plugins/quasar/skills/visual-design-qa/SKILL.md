@@ -1,6 +1,6 @@
 ---
 name: visual-design-qa
-description: Load before building, styling, redesigning, auditing, or verifying web and app interfaces, layouts, components, responsive breakpoints, dark and light themes, or visual bugs. Covers modern design craft, WCAG 2.2 accessibility, DOM geometry probing, and defect-first visual QA. Skip for backend logic, CLI tools, or non-visual code refactors (use software-architecture).
+description: Use when building, styling, redesigning, auditing, or fixing web or app UI, layouts, interactive components, dark or light themes, responsive breakpoints, accessibility, or visual alignment, even alongside code or research work. Not for purely backend, CLI, or non-visual tasks.
 ---
 
 <scope_and_calibration>

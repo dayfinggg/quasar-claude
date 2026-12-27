@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: Load before diagnosing or patching non-obvious bugs, failing tests, broken calculations, crashes, 5xx errors, flakes, regressions, or latency and memory issues, even alongside Git or refactoring requests. Covers MRE reproduction, ranked hypotheses, bisection, profiling, and root-cause repair. Skip for trivial syntax typos, greenfield design (use software-architecture), pure CSS polish (use visual-design-qa), or planned rollouts (use ops-and-migrations).
+description: Use when diagnosing or fixing failing tests, runtime bugs, broken calculations, crashes, 5xx errors, intermittent flakes, regressions, or latency and memory issues, even alongside Git, refactoring, or UI work. Not for trivial syntax typos or greenfield features with no broken behavior.
 ---
 
 <scope_and_calibration>

@@ -1,6 +1,6 @@
 ---
 name: ops-and-migrations
-description: Load before touching remote hosts, containers, reverse proxies, DNS, TLS, cron jobs, database migrations, or multi-host rollouts. Covers preflight topology checks, expand-contract schema changes, canary waves, and post-deploy verification. Skip for local architecture (use software-architecture), Git history tasks (use git-workflow), isolated debugging (use systematic-debugging), or web research (use research-and-synthesis).
+description: Use when touching remote hosts, containers, reverse proxies, DNS, TLS, cron jobs, systemd units, database schema migrations, backups, or multi-host rollouts, even alongside coding or Git work. Not for purely local code edits with no server, container, proxy, or migration changes.
 ---
 
 <scope_and_calibration>

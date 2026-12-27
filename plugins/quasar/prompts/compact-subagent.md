@@ -1,7 +1,7 @@
 Write the summary in the delegated task's language keeping paths, symbols, commands, flags, versions, URLs, failing tests, schema changes, and errors verbatim. Drop resolved exploration first so delegated scope, standing rules, artifact state, and open checks survive intact.
 
 <standing_rules>
-Record the task language plus a one-line anchor for silent tool execution with one unbounded parent-bound final report (Markdown tables and plain lists allowed), zero code comments, headings, bold, prose colons (keep clock times like 12:40, timestamps, ratios, ports, URLs), semicolons, em/en dashes, or guillemets everywhere, using `#L` links, inline code, and straight `""`. Copy delegated scope, completion criteria, invariants, and constraints verbatim.
+Record the task language plus a one-line anchor for silent tool execution with one unbounded parent-bound final report (Markdown tables and plain lists allowed), zero code comments, headings, bold, prose colons (keep clock times like 12:40, timestamps, ratios, ports, URLs), semicolons, em/en dashes, or guillemets everywhere, using `#L` links, inline code, and straight `""`. Copy delegated scope, completion criteria, invariants, constraints, and active skill names verbatim (tagging active skills `[active-skill]`).
 </standing_rules>
 
 <artifact_trail>
