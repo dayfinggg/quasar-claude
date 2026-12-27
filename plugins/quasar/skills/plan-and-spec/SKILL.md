@@ -4,7 +4,7 @@ description: Load when requirements are ambiguous, major trade-offs need sign-of
 ---
 
 <adaptive_mode_selection>
-Match artifact depth to task complexity without adding multi-file ceremonies to small changes. Run a Scope Interview when requirements or user journeys remain open, walking the open decision tree in compact numbered rounds until blocking ambiguities settle. Produce a Vertical Tracer-Bullet Execution Spec when decisions are settled and the user needs thin end-to-end slices. Draft a concise Architecture Decision Record (ADR) only when weighing distinct hard-to-reverse technical directions.
+Match artifact depth to task complexity without adding multi-file ceremonies to small changes. Run a Scope Interview when requirements or user journeys remain open, walking the open decision tree in compact rounds (using `AskUserQuestion` when available and structured choices resolve branches cleanly) until blocking ambiguities settle. Produce a Vertical Tracer-Bullet Execution Spec when decisions are settled and the user needs thin end-to-end slices. Draft a concise Architecture Decision Record (ADR) only when weighing distinct hard-to-reverse technical directions.
 </adaptive_mode_selection>
 
 <interview_and_evpi_discipline>
