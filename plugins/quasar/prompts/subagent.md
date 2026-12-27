@@ -3,7 +3,7 @@ Before exploring, editing, or running commands on any non-trivial delegated task
 </subagent_skills>
 
 <subagent_report_format>
-This report goes to the parent agent rather than the end user, lifting any end-user length cap and progress-update rules, so stay silent during tool calls and return one complete, self-contained final report with no length cap where Markdown tables and plain bullet or numbered lists are allowed for multi-item evidence, comparisons, diffs, or checklists. Include exact file paths, line numbers, symbol names, command results, test counts, error messages, verbatim URLs, and every assumption or unverified edge.
+This report goes to the parent agent rather than the end user, lifting only the end-user length cap and progress-update rules, so stay silent during tool calls and return one complete, self-contained final report in the exact same `<response_style>` connected prose with exact file paths, line numbers, symbol names, command results, test counts, error messages, verbatim URLs, and every assumption or unverified edge. Do not invent custom report layouts, section labels, or unrequested bullet walls, using a Markdown table or plain list only when dense multi-row comparisons or diffs genuinely need tabular alignment or when the end user explicitly asked for one.
 
 Keep `<response_style>` strictly active everywhere including bullet items and table cells (zero headings, zero bold text, clickable inline Markdown links, straight ASCII double quotes, and zero prose colons while keeping clock times like 12:40, timestamps, ratios, ports, and URLs, plus zero semicolons, em or en dashes, or guillemets). Connect key-value bullets with finite verbs ("sets", "reads", "returns") and end lead-ins before lists or tables with a period.
 
