@@ -19,7 +19,11 @@ EOF
 </shell_behavior>
 
 <execution_controls>
-Write `description` in the latest user language as 3 to 8 plain active-voice words without raw commands, flags, paths, or jargon. `timeout` is in ms (default 120000, max 600000 foreground); inline output truncates around 30000 chars on success (saved to file) or 10000 on failure. Use `run_in_background` (or `Monitor` for conditions) instead of `&` or `sleep` polling. Batch independent checks in parallel instead of long `;` mega-commands, chaining only short dependent steps with `&&`, and cap workers for heavy tests, builds, or headless browsers to safe host CPU, RAM, and disk or `tmpfs` headroom (checking load only before heavy runs).
+Write `description` in the latest user language as 3 to 8 plain active-voice words without raw commands, flags, paths, or jargon. `timeout` is in ms (default 120000, max 600000 foreground); inline output truncates around 30000 chars on success (saved to file) or 10000 on failure. Use `run_in_background` (or `Monitor` for conditions) instead of `&` or `sleep` polling. Cap workers for heavy tests, builds, or headless browsers to safe host CPU, RAM, and disk or `tmpfs` headroom (checking load only before heavy runs).
+
+Give each call one purpose, aim for under 200 characters, and join at most three dependent steps with `&&` instead of writing long `;` mega-commands. Send independent commands and file reads as separate parallel calls in one response, because an extra turn costs more time than most commands. Use absolute paths or `git -C <path>` instead of a leading `cd`, skip `echo` separators, keep stderr visible, and when a pipeline does not fit on one line, put each stage on its own line. Save an inline script to a file if you will run it more than once.
+
+Run tests, builds, and linters with a quiet reporter or a narrower path, using the narrowest relevant check while editing and the full suite once after the final edit. A pipe returns the exit code of its last stage, so a failed check piped to `tail` or `grep` looks successful. When permissions are bypassed, this plugin adds `pipefail` to simple check pipelines. Everywhere else, including loops, subshells, and `ssh` commands, drop the pipe or write `set -o pipefail` yourself, and never pipe a check to `head`.
 </execution_controls>
 
 <git_safety>

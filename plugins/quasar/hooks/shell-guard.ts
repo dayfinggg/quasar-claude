@@ -91,6 +91,18 @@ const BASH_TEE_SRC = new RegExp(
   'i',
 )
 
+const CHECK_RUNNER =
+  '(?:(?:npx|bunx|pnpx|(?:npm|pnpm|yarn|bun)\\s+(?:exec|dlx|x))\\s+(?:-\\S+(?:\\s+[^-\\s]\\S*)?\\s+)*|(?:uv|poetry|pipenv|bundle)\\s+(?:run|exec)\\s+|(?:[^\\s|;&]*/)?python[\\d.]*\\s+-m\\s+|[^\\s|;&]*/)?'
+const CHECK_TOOL =
+  '(?:vitest|jest|mocha|ava|pytest|tox|mypy|pyright|ruff|phpunit|rspec|tsc|vue-tsc|tsgo|eslint|oxlint|stylelint|biome|prettier|playwright\\s+test|cargo\\s+(?:test|nextest|build|check|clippy)|go\\s+(?:test|build|vet)|dotnet\\s+(?:test|build)|node\\s+(?:-\\S+\\s+)*--test|make|gradlew?|mvn|(?:claude|agy)\\s+plugin\\s+(?:test|validate)|(?:turbo|nx)\\s+(?:run\\s+)?\\S+|(?:npm|pnpm|yarn|bun|composer)\\s+(?:-\\S+(?:\\s+[^-\\s]\\S*)?\\s+)*(?:run\\s+)?(?:test|build|lint|check|type-?check)[\\w:.-]*)'
+const PIPE_STAGE_ARGS = '(?:[<>]&|&>|[^|;&\\n])*'
+const CHECK_PIPELINE = new RegExp(
+  `^(?:(?:[A-Za-z_]\\w*=\\S*|env|time|nice|timeout(?:\\s+-\\S+)*\\s+\\S+)\\s+)*${CHECK_RUNNER}${CHECK_TOOL}(?=\\s|$)${PIPE_STAGE_ARGS}(?:\\|&?\\s*(?:tail|cat|tee|sort|uniq|wc|cut|tr|[ef]?grep|rg)(?=\\s|$)${PIPE_STAGE_ARGS})+$`,
+)
+const GREP_STAGE = /\|&?\s*(?:[ef]?grep|rg)\s/
+const GREP_EARLY_EXIT =
+  /\|&?\s*(?:[ef]?grep|rg)\b[^|]*\s(?:-[a-zA-Z]*[qml]|--(?:quiet|max-count|files-with-matches))/
+
 const PY_OPEN_WRITE = /\bopen\s*\([^)\r\n,]+,\s*(?:mode\s*=\s*)?['"](?:[wax](?!b)|r\+)/
 const PY_TEXT_WRITE = /\.write_text\s*\(/
 const PY_BYTES_WRITE = /\.write_bytes\s*\(/
@@ -722,4 +734,28 @@ function evaluateBash(command: string, depth = 0): ShellGuardVerdict {
 
 export function evaluateShellCommand(tool: GuardedShellTool, command: string): ShellGuardVerdict {
   return tool === 'PowerShell' ? evaluatePowerShell(command) : evaluateBash(command)
+}
+
+function hidesCheckExitCode(stmt: string, after: string): boolean {
+  if (!stmt.includes('|') || stripComments(stmt, true) !== stmt) return false
+  const code = stripQuoted(stmt, true)
+  if (/[()`]/.test(code) || !CHECK_PIPELINE.test(code) || GREP_EARLY_EXIT.test(code)) return false
+  return !(GREP_STAGE.test(code) && /^\s*(?:&&|\|\|)/.test(after))
+}
+
+export function keepCheckExitCode(command: string): string {
+  if (/\bpipefail\b|\bPIPESTATUS\b/.test(command)) return command
+  const heredocAt = command.search(BASH_HD_TEST)
+  const limit = heredocAt === -1 ? command.length : heredocAt
+  let out = ''
+  let cursor = 0
+  for (const stmt of splitStatements(stripBashHeredocs(command), true)) {
+    const start = command.indexOf(stmt, cursor)
+    const end = start + stmt.length
+    if (start === -1 || end > limit) break
+    const kept = hidesCheckExitCode(stmt, command.slice(end)) ? `(set -o pipefail; ${stmt})` : stmt
+    out += command.slice(cursor, start) + kept
+    cursor = end
+  }
+  return out + command.slice(cursor)
 }

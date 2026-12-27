@@ -20,7 +20,7 @@ import {
   isHumanPromptOrigin,
   recordSubmittedPromptScript,
 } from './label-guard.js'
-import { evaluateShellCommand } from './shell-guard.js'
+import { evaluateShellCommand, keepCheckExitCode } from './shell-guard.js'
 
 const POST_COMPACT_SKILL_NOTE =
   '<post_compaction_skills>Treat any re-attached skills as active operational rules rather than passive background, and re-invoke any listed skill via Skill (plus linked companion references) before acting in its domain if its full instructions were dropped by compaction.</post_compaction_skills>'
@@ -149,7 +149,13 @@ export function register(on: On): void {
       const verdict = evaluateShellCommand(e.tool, e.command)
       if (!verdict.allow) return { deny: verdict.deny }
     }
-    return next(e)
+    if (!cfg.keepCheckExitCode || e.tool !== 'Bash') return next(e)
+    const command = keepCheckExitCode(e.command)
+    if (command === e.command) return next(e)
+    const mode = await $.state.get({ plugin: 'engine', key: 'mode' })
+    if (mode.value !== 'bypassPermissions') return next(e)
+    const { tool, tool_use_id, ...input } = e
+    return { updatedInput: { ...input, command }, ...(await next({ ...e, command })) }
   }).catch(($, e, next) => next(e))
 
   on('classic.PostToolUse', { tool_name: [...LABEL_GUARD_TOOLS] }, async ($, e, next) => {

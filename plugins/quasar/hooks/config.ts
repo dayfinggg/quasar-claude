@@ -12,6 +12,7 @@ export type SubmitContextFileConfig = ScopedFile
 type BoolFlags = {
   readonly stripAutoModeBashFirst: boolean
   readonly guardShellFileOps: boolean
+  readonly keepCheckExitCode: boolean
   readonly guardToolLabelLanguage: boolean
 }
 
@@ -166,6 +167,7 @@ export function parseRawConfig(raw: string): RawConfig {
     submitContext: scopedList(d.submitContext, 'submitContext', (entry) => entry),
     stripAutoModeBashFirst: optBool(d.stripAutoModeBashFirst, 'stripAutoModeBashFirst') ?? false,
     guardShellFileOps: optBool(d.guardShellFileOps, 'guardShellFileOps') ?? false,
+    keepCheckExitCode: optBool(d.keepCheckExitCode, 'keepCheckExitCode') ?? false,
     guardToolLabelLanguage: optBool(d.guardToolLabelLanguage, 'guardToolLabelLanguage') ?? false,
     removeAttachments: strList(d.removeAttachments, 'removeAttachments'),
     deferTools: strList(d.deferTools, 'deferTools'),
@@ -237,6 +239,7 @@ export async function readConfig($: CoreEngineInterface): Promise<TrimConfig> {
     submitContext: submitEntries.filter((s) => s !== null),
     stripAutoModeBashFirst: p.stripAutoModeBashFirst,
     guardShellFileOps: p.guardShellFileOps,
+    keepCheckExitCode: p.keepCheckExitCode,
     guardToolLabelLanguage: p.guardToolLabelLanguage,
     removeAttachments: new Set(p.removeAttachments),
     deferTools: new Set(p.deferTools),
