@@ -1,6 +1,6 @@
 ---
 name: software-architecture
-description: Load before designing, auditing, or refactoring features, shared frontend or backend components, modules, services, APIs, schemas, domain models, and cross-file boundaries or decoupling monoliths (load alongside visual-design-qa for multi-file UI features). Covers Ousterhout deep modules, Functional Core, parse-don't-validate, and testable boundaries. Skip for trivial one-line fixes, typo tweaks, or isolated bug debugging (use systematic-debugging).
+description: Load before any non-trivial coding task in a medium-or-larger codebase (implementing features, designing or refactoring frontend or backend modules, shared components, services, APIs, schemas, domain models, or multi-file code changes, including alongside visual-design-qa or other domain skills). Covers Ousterhout deep modules, Functional Core, parse-don't-validate, boundary security, and testable seams. Skip only for trivial one-line fixes, typo tweaks, config-only edits, or pure CSS styling with no code structure changes.
 ---
 
 <scope_and_calibration>
