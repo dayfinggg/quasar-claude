@@ -1,6 +1,6 @@
 ---
 name: software-architecture
-description: Load before designing, auditing, or refactoring features, modules, services, APIs, schemas, domain models, and cross-file boundaries or decoupling monoliths. Covers Ousterhout deep modules, Functional Core, parse-don't-validate, and testable boundaries. Skip for trivial one-line fixes, typo tweaks, or isolated bug debugging (use systematic-debugging).
+description: Load before designing, auditing, or refactoring features, shared frontend or backend components, modules, services, APIs, schemas, domain models, and cross-file boundaries or decoupling monoliths (load alongside visual-design-qa for multi-file UI features). Covers Ousterhout deep modules, Functional Core, parse-don't-validate, and testable boundaries. Skip for trivial one-line fixes, typo tweaks, or isolated bug debugging (use systematic-debugging).
 ---
 
 <scope_and_calibration>
@@ -26,6 +26,10 @@ Apply parse, don't validate at untrusted boundaries (user input, network payload
 
 Use branded or opaque domain IDs to prevent transposing identical primitives, keep ubiquitous language consistent within bounded contexts, and apply Command-Query Separation (CQS) separating mutating commands from side-effect-free queries. Model expected domain failures as typed error results while letting unexpected defects fail loudly with preserved cause chains.
 </data_state_and_errors>
+
+<security_boundaries>
+At untrusted boundaries, auth, shared state, and external I/O, enforce parameterized queries, argv arrays without shell interpolation or `eval`, context-escaped output, log neutralization, canonical base-path containment, server-side authorization and IDOR checks, fail-closed environment secrets, TLS verification, CSPRNG, AEAD encryption, slow password hashing, constant-time secret comparison, SSRF IP filtering, data-only deserialization, atomic TOCTOU-safe writes, idempotency keys, scoped resource cleanup, bounded payloads and timeouts, UTF-8, UTC timestamps, and exact decimals or minor units for money.
+</security_boundaries>
 
 <testability_and_scale>
 Treat the public interface as the test surface and verify vertical slices across real seams, matching doubles to four dependency tiers (plain values for pure core, in-memory stand-ins for local stores, in-memory adapters behind ports for remote services, boundary mocks only for true external boundaries) and reinforcing intricate rules with property invariants or differential checks.

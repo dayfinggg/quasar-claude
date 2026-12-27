@@ -24,7 +24,7 @@ const LABEL_FIELDS: Readonly<Record<string, readonly string[]>> = {
   PauseGoal: ['reason'],
 }
 const REMINDER =
-  'Write user-visible tool labels (description, subject, activeForm, summary, title, reason, content) in the latest user language in 5 to 10 plain active-voice words stating the goal.'
+  'Write user-visible tool labels (description, subject, activeForm, summary, title, reason, content) in the latest user language in 3 to 8 plain active-voice words stating the goal.'
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v)

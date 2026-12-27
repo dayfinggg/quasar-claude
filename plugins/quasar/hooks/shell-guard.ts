@@ -6,7 +6,9 @@ export type ShellGuardVerdict =
 
 const EXT =
   'ts|tsx|js|jsx|mjs|cjs|mts|cts|py|go|rs|java|kt|cs|rb|php|phtml|md|mdx|json|ya?ml|toml|sql|html|css|scss|less|ps1|sh|bash|zsh|c|cpp|h|hpp|vue|svelte|xml|svg|ini|cfg|conf|tpl|twig|prisma|graphql|proto|tf|bat|cmd|txt'
-const SOURCE_EXT = new RegExp(`\\.(?:${EXT})\\b`, 'i')
+const NAMED_SRC =
+  '(?:Makefile|Dockerfile|Containerfile|Jenkinsfile|Vagrantfile|Procfile|Gemfile|Rakefile|Brewfile|Justfile|\\.(?:gitignore|gitattributes|dockerignore|editorconfig|npmrc|yarnrc|bashrc|zshrc|profile|htaccess))'
+const SOURCE_FILE = new RegExp(`(?:\\.(?:${EXT})|(?:^|[\\\\/])${NAMED_SRC})(?=$|[\\s'"])`, 'i')
 const SC_AC =
   '(?:^|[;&|\\r\\n]\\s*)(?:sc|ac)\\s+(?!\\.exe\\b|(?:query|queryex|config|stop|start|delete|qc|create|description|failure|sdshow|interrogate|pause|continue)\\b)'
 const PS_PIPE_OUT = '\\|\\s*(?:Set-Content|Out-File|Add-Content|sc|ac|Tee-Object)\\b'
@@ -14,14 +16,19 @@ const PS_REDIR = '(?<!2)>{1,2}\\s*(?!&|\\$null\\b|\\/dev\\/null\\b|NUL\\b)\\S'
 const BASH_HD = `(?<!<)<<(?!<)-?\\s*(?:\\\\?[\\w-]+|'[\\w-]*'|"[\\w-]*")`
 const BASH_TARGET = '(?<!2)>{1,2}\\s*(?!&|\\/dev\\/null\\b)\\S+'
 const BASH_TEE = '(?:sudo\\s+)?tee\\s+(?:-[a-zA-Z]+\\s+|--\\s+)*(?!\\/dev\\/null\\b)\\S+'
-const BASH_SRC_TOK = `['"]?[^\\s|;&'"<>]+\\.(?:${EXT})['"]?`
+const BASH_SRC_TOK = `['"]?(?:[^\\s|;&'"<>]+\\.(?:${EXT})|(?:[^\\s|;&'"<>]*[\\\\/])?${NAMED_SRC})['"]?`
+const CMD_POS =
+  '(?:^|[;&|{(\\r\\n]\\s*|\\b(?:then|else|do|xargs|-exec)\\s+)(?:(?:sudo|command)\\s+(?:-[a-zA-Z]+\\s+)*|(?:env\\s+)?(?:[A-Za-z_]\\w*=\\S*\\s+)+)*'
 
 const REMOTE_EXEC =
   /(?:^|[;&|\r\n]\s*)(?:sudo\s+(?:-[a-zA-Z]+\s+)*)?(?:timeout\s+(?:-[a-zA-Z]+\s+\S+\s+)*\S+\s+)?(?:cmd(?:\.exe)?\s+\/c\s+['"]?)?(?:\$null\s*\|\s*)?(?:ssh|scp|docker\s+(?:exec|run|compose\s+exec)|podman\s+exec|kubectl\s+exec|wsl(?:\.exe)?|vagrant\s+ssh|adb\s+shell)\b/i
-const PS_NON_UTF8 =
-  /(?:-Encoding\s+['"]?(?!utf-?8(?:NoBOM|BOM)?\b)\w+|-AsByteStream\b|\[(?:System\.)?Text\.Encoding\]::(?:ASCII|Unicode|BigEndianUnicode|UTF32|UTF7|Default|Latin1)\b|\bGetEncoding\s*\()/i
-const PS_CRLF_BOM =
-  /UTF8Encoding(?:\s*\(\s*\$false\s*\)|\s+\$false\b)|(?:Contains|Replace)\s*\(\s*['"]`r`n['"]|`r`n|\[(?:System\.)?Text\.Encoding\]::UTF8\.GetPreamble/i
+const SHELL_DASH_C =
+  /(?:^|[;&|(\r\n]\s*|&\s*)(?:["'][^"']*[\\/](?:bash|sh|zsh|dash|git-bash)(?:\.exe)?["']|(?:[^\s'"]*[\\/])?(?:bash|sh|zsh|dash|git-bash)(?:\.exe)?)\s+(?:-[a-zA-Z]*c\b|--command\b)\s+/i
+const PS_NON_UTF8_CODE =
+  /(?:-AsByteStream\b|\[(?:System\.)?Text\.Encoding\]::(?:ASCII|Unicode|BigEndianUnicode|UTF32|UTF7|Default|Latin1)\b|\bGetEncoding\s*\()/i
+const PS_CRLF_BOM_CODE =
+  /UTF8Encoding(?:\s*\(\s*\$false\s*\)|\s+\$false\b)|\[(?:System\.)?Text\.Encoding\]::UTF8\.GetPreamble/i
+const PS_CRLF_BOM_OP = /(?:Contains|Replace)\s*\(\s*['"]`r(?:`n)?['"]|-c?replace\s+['"]\\r\\n['"]/i
 const PS_CREDENTIAL = /\b(?:Get-StoredCredential|GetNetworkCredential|CredEnumerate)\b/i
 const PS_DOTNET_WRITE =
   /\[(?:System\.)?IO\.File\]::(?:WriteAllText|WriteAllLines|AppendAllText|AppendAllLines|CreateText|OpenWrite)\b|\[(?:System\.)?IO\.StreamWriter\]|New-Object\s+(?:System\.)?IO\.StreamWriter\b/i
@@ -29,7 +36,7 @@ const PS_HEREDOC_DIRECT = new RegExp(`@(['"])\\n<HEREDOC>\\n\\1@\\s*(?:${PS_PIPE
 const PS_HEREDOC_ASSIGN = /^\s*(\$\w+)\s*=\s*@(['"])\n<HEREDOC>\n\2@/i
 const PS_CMDLET_WRITE = new RegExp(`\\b(?:Set-Content|Out-File|Add-Content)\\b|${SC_AC}`, 'i')
 const PS_CMDLET_SRC = new RegExp(
-  `(?:\\b(?:Set-Content|Out-File|Add-Content)\\b|${SC_AC})(?:[^\\r\\n;|&]|&(?!&))*\\.(?:${EXT})\\b`,
+  `(?:\\b(?:Set-Content|Out-File|Add-Content)\\b|${SC_AC})(?:[^\\r\\n;|&]|&(?!&))*(?:\\.(?:${EXT})\\b|(?:^|[\\s\\\\/])${NAMED_SRC}\\b)`,
   'i',
 )
 const PS_STDOUT_PIPE =
@@ -37,7 +44,7 @@ const PS_STDOUT_PIPE =
 const PS_PIPE_PATCH =
   /\b(?:Get-Content|gc)\b(?:[^\r\n;|&]|&(?!&))*\|\s*(?:Set-Content|Out-File|Add-Content|sc|ac)\b/i
 const PS_READ_EXEMPT =
-  /`r|\\r\\n|CRLF|\bBOM\b|\[(?:System\.)?Text\.Encoding\]|ReadAllBytes|FromBase64String|ConvertFrom-Json|Import-Csv|Import-Clixml|\|\s*ssh\b/i
+  /(?:Contains|Replace)\s*\(\s*['"]`r|\b(?:CRLF|BOM)\b|\[(?:System\.)?Text\.Encoding\]|ReadAllBytes|FromBase64String|ConvertFrom-Json|Import-Csv|Import-Clixml|\|\s*(?:ssh|Measure-Object)\b/i
 const PS_EXEMPT_FILE = /(?:^|[\\/])\.env(?:\.[\w-]+)?$|\.(?:log|jsonl|out|err)$/i
 const PS_LOOP_READ =
   /(?:\bforeach\s*\((?:[^()]|\([^()]*\))+\)|ForEach-Object(?:\s+-Process)?|\|\s*%|\.ForEach\s*\()\s*\{(?:\s*(?:cat|type)\s+(?!=)|[^}]*(?:\b(?:Get-Content|gc)\b|[;{|(\r\n]\s*(?:cat|type)\s+(?!=)|\[(?:System\.)?IO\.File\]::Read(?:AllText|AllLines|Lines)\b))/is
@@ -53,36 +60,48 @@ const BASH_HD_WRITE = new RegExp(
   `(?:\\bcat\\b[^\\r\\n|&;]*${BASH_HD}[^\\r\\n]*(?:${BASH_TARGET}|\\|\\s*${BASH_TEE})|\\bcat\\s+${BASH_TARGET}[^\\r\\n]*${BASH_HD}|\\b${BASH_TEE}[^\\r\\n]*${BASH_HD}|(?:^|[;&|\\r\\n]\\s*)${BASH_TARGET}[^\\r\\n]*${BASH_HD})`,
   'i',
 )
-const BASH_SED_PERL =
-  /(?:\bsed\b[^\r\n|;&]*\s-(?:[a-zA-Z]*i[a-zA-Z]*\b|-in-place\b)|\bperl\b[^\r\n|;&]*\s-(?:[a-zA-Z]*i[a-zA-Z]*\b|p[a-zA-Z]*i))/i
+const BASH_SED_PERL = new RegExp(
+  `${CMD_POS}(?:g?sed\\b[^\\r\\n|;&]*\\s-(?:[a-zA-Z]*i[a-zA-Z]*\\b|-in-place\\b)|perl\\b[^\\r\\n|;&]*\\s-(?:[a-zA-Z]*i[a-zA-Z]*\\b|p[a-zA-Z]*i)|g?awk\\b[^\\r\\n|;&]*\\s-i\\s+inplace\\b)`,
+  'i',
+)
 const BASH_FOR_LOOP =
   /\bfor\s+\w+\s+in\s+(?!\$\(seq\b|\{?\d+\.\.\d+)[^\r\n;]{1,250};?\s*do\b([\s\S]{1,420}?)\bdone\b/gi
+const BASH_WHILE_LOOP =
+  /\bwhile\b[^\r\n;]{1,200}\bread\b[^\r\n;]{0,120};?\s*do\b([\s\S]{1,420}?)\bdone\b/gi
+const BASH_FIND_EXEC_READ = /\bfind\b[^\r\n|;&]*-exec\s+(?:cat|head|tail|nl|sed\s+-n)\b/i
 const BASH_LOOP_READER =
-  /(?:^|(?<!\|)\|\||[;&{(\r\n]|\b(?:then|else)\s)\s*(?:cat|head|nl|sed\s+-n)\b/i
+  /(?:^|(?<!\|)\|\||[;&{(\r\n]|\b(?:then|else)\s)\s*(?:cat|head|tail|nl|sed\s+-n)\b/i
 const BASH_LOOP_EXEMPT =
   /\bsleep\s+[\d.]|\.env(?:\.\w+)?\b|\.log\b|\.jsonl\b|\bwc\s+-[lwc]|\/proc\/|\/sys\/|\bssh\b|\bdocker\b|\bcurl\b|\bgh\s+api\b|\bpdftotext\b|\bgrep\s+-q\b/i
+const BASH_AGGREGATOR_PIPE =
+  /\|\s*(?:wc|sort|uniq|sha(?:1|256|512)sum|md5sum|cksum|base64|tr|grep|egrep|fgrep|rg|jq|yq|awk|python3?|node|ssh|xargs)\b/i
 const BASH_MULTI_CAT = new RegExp(
-  `(?:^|[;&|\\r\\n]\\s*)cat\\s+(?:(?:--\\s+)|(?:-[a-zA-Z]+\\s+))*(?:${BASH_SRC_TOK}\\s+)+${BASH_SRC_TOK}(?:\\s*$|\\s*(?:[;&|\\r\\n]|2>&1))`,
+  `(?:^|[;&|\\r\\n]\\s*)cat\\s+(?:(?:--\\s+)|(?:-[a-zA-Z]+\\s+))*(?:${BASH_SRC_TOK}\\s+)+${BASH_SRC_TOK}(\\s*(?:$|2>&1|[;&|\\r\\n].*))`,
   'i',
 )
 const BASH_SED_READ = new RegExp(
-  `(?:^|[;&\\r\\n]\\s*)sed\\s+(?:-[a-zA-Z]*n[a-zA-Z]*\\s+|-(?:e|E|r)\\s+)*['"]?\\d+(?:,\\d+|,\\$)?p['"]?\\s+${BASH_SRC_TOK}(?:\\s*$|\\s*(?:[;&|\\r\\n]|2>&1))`,
+  `(?:^|[;&\\r\\n]\\s*)sed\\s+(?:-[a-zA-Z]*n[a-zA-Z]*\\s+|-(?:e|E|r)\\s+)*['"]?(\\d+)(?:,(\\d+|\\$))?p['"]?\\s+(${BASH_SRC_TOK})([\\s\\S]*)$`,
   'i',
 )
 const BASH_CAT_SLICE = new RegExp(
-  `(?:^|[;&\\r\\n]\\s*)cat\\s+(?:(?:--\\s+)|(?:-[a-zA-Z]+\\s+))*${BASH_SRC_TOK}\\s*\\|\\s*(?:head|tail|nl|cut)\\b`,
+  `(?:^|[;&\\r\\n]\\s*)cat\\s+(?:(?:--\\s+)|(?:-[a-zA-Z]+\\s+))*(${BASH_SRC_TOK})\\s*\\|\\s*(head|tail|nl)\\b([^\\r\\n;|&]*)([\\s\\S]*)$`,
+  'i',
+)
+const BASH_TEE_SRC = new RegExp(
+  `\\|\\s*(?:sudo\\s+)?tee\\s+(?:-[a-zA-Z]+\\s+|--\\s+)*(${BASH_SRC_TOK})`,
   'i',
 )
 
-const PY_WRITE = /\bopen\s*\([^)\r\n,]+,\s*(?:mode\s*=\s*)?['"][wax](?!b)|\.write_(?:text|bytes)\s*\(/
+const PY_OPEN_WRITE = /\bopen\s*\([^)\r\n,]+,\s*(?:mode\s*=\s*)?['"](?:[wax](?!b)|r\+)/
+const PY_TEXT_WRITE = /\.write_text\s*\(/
+const PY_BYTES_WRITE = /\.write_bytes\s*\(/
 const JS_WRITE = /\b(?:writeFileSync|writeFile|appendFileSync)\b|\bBun\.write\b/
-const PHP_WRITE = /\bfile_put_contents\s*\(/
-const INLINE_WRITERS: readonly (readonly [RegExp, RegExp])[] = [
-  [new RegExp(`\\b(?:python3?|py)\\b[^\\r\\n;]*(?:\\s-c\\b|${BASH_HD})`, 'i'), PY_WRITE],
-  [new RegExp(`\\b(?:node|bun)\\b[^\\r\\n;]*(?:\\s-e\\b|${BASH_HD})`, 'i'), JS_WRITE],
-  [/\bphp\b[^\r\n;]*\s-r\b/i, PHP_WRITE],
-]
+const PHP_WRITE = /\bfile_put_contents\s*\(|\bfopen\s*\([^)\r\n,]+,\s*['"](?:[waxc]|r\+)/
+const PY_LANG = new RegExp(`\\b(?:python3?|py)\\b[^\\r\\n;]*(?:\\s-c\\b|${BASH_HD})`, 'i')
+const JS_LANG = new RegExp(`\\b(?:node|bun)\\b[^\\r\\n;]*(?:\\s-(?:e|p)\\b|--(?:eval|print)\\b|${BASH_HD})`, 'i')
+const PHP_LANG = new RegExp(`\\bphp\\b[^\\r\\n;]*(?:\\s-r\\b|${BASH_HD})`, 'i')
 
+const MAX_SHORT_PEEK_LINES = 30
 const ALLOW: ShellGuardVerdict = { allow: true }
 const deny = (msg: string): ShellGuardVerdict => ({ allow: false, deny: msg })
 const DENY_PS_WRITE = deny(
@@ -95,7 +114,7 @@ const DENY_BASH_WRITE = deny(
   'Use Edit (including replace_all) or Write instead of Bash heredoc writers, sed -i, or inline script patchers so diffs, exact-match checks, and checkpoints stay intact.',
 )
 const DENY_BASH_READ = deny(
-  'Use parallel Read calls (and Glob or Grep when available) instead of Bash file-reading loops, sed -n or cat|head slices, or multi-file cat so you get line numbers and Edit read tracking.',
+  'Use parallel Read calls (and Glob or Grep when available) instead of Bash file-reading loops, large sed -n or cat|head dumps (> 30 lines), or multi-file cat so you get line numbers and Edit read tracking.',
 )
 
 const unquote = (s: string): string => s.trim().replace(/^(["'])([\s\S]*)\1$/, '$2').trim()
@@ -157,6 +176,40 @@ function stripQuoted(src: string, bash: boolean): string {
     out += ch
   }
   return out
+}
+
+function stripComments(src: string, bash: boolean): string {
+  let out = ''
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i]
+    if (bash && ch === '\\' && i + 1 < src.length) {
+      out += src.slice(i, i + 2)
+      i += 1
+      continue
+    }
+    if (ch === "'" || ch === '"') {
+      const end = bash ? skipBashQuoted(src, i) : skipPsQuoted(src, i)
+      out += src.slice(i, end + 1)
+      i = end
+      continue
+    }
+    if (ch === '#' && (i === 0 || /\s/.test(src[i - 1] ?? ''))) {
+      const nl = src.indexOf('\n', i)
+      if (nl === -1) break
+      i = nl - 1
+      continue
+    }
+    out += ch
+  }
+  return out
+}
+
+function stripPythonComments(src: string): string {
+  return src
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .filter((line) => !/^\s*#/.test(line))
+    .join('\n')
 }
 
 function isPsHeredocEnd(line: string, delim: string): boolean {
@@ -301,6 +354,41 @@ function tokenizePs(src: string): string[] {
   return tokens
 }
 
+function unwrapShellDashC(stmt: string, bash: boolean): string | null {
+  const m = SHELL_DASH_C.exec(stmt)
+  if (!m) return null
+  const idx = m.index + m[0].length
+  const q = stmt[idx]
+  if (q !== '"' && q !== "'") return null
+  const end = bash ? skipBashQuoted(stmt, idx) : skipPsQuoted(stmt, idx)
+  if (end <= idx) return null
+  const inner = stmt.slice(idx + 1, end)
+  return q === '"' ? inner.replace(/\\(["\\$`])/g, '$1').replace(/`(["`])/g, '$1') : inner
+}
+
+function hasInlineWriter(code: string, payload: string): boolean {
+  if (PY_LANG.test(code)) {
+    const pyBody = stripPythonComments(payload)
+    if (PY_OPEN_WRITE.test(pyBody) || PY_TEXT_WRITE.test(pyBody)) return true
+    if (PY_BYTES_WRITE.test(pyBody) && SOURCE_FILE.test(pyBody)) return true
+  }
+  if (JS_LANG.test(code) && JS_WRITE.test(payload)) return true
+  if (PHP_LANG.test(code) && PHP_WRITE.test(payload)) return true
+  return false
+}
+
+function isNonUtf8PsOp(noComments: string, code: string): boolean {
+  if (PS_NON_UTF8_CODE.test(code)) return true
+  const tokens = tokenizePs(noComments)
+  for (let i = 0; i < tokens.length; i += 1) {
+    const tok = tokens[i] ?? ''
+    const inline = /^-Encoding:(.+)$/i.exec(tok)
+    const val = inline ? inline[1] : /^-Encoding$/i.test(tok) ? tokens[i + 1] : undefined
+    if (val && !/^utf-?8(?:NoBOM|BOM)?$/i.test(unquote(val))) return true
+  }
+  return false
+}
+
 function isExemptExpr(expr: string): boolean {
   const tokens = tokenizePs(unwrap(expr))
   if (tokens.includes(',')) {
@@ -359,12 +447,42 @@ function collectGcPaths(rest: string): string[] {
   return paths
 }
 
+function isCmdletSourceWrite(noComments: string): boolean {
+  const m = new RegExp(`(?:\\b(?:Set-Content|Out-File|Add-Content)\\b|${SC_AC})([\\s\\S]*)$`, 'i').exec(noComments)
+  if (!m?.[1]) return false
+  const tokens = tokenizePs(m[1])
+  const targets: string[] = []
+  for (let i = 0; i < tokens.length; i += 1) {
+    const tok = tokens[i] ?? ''
+    if ('|;)}'.includes(tok)) break
+    if (tok.startsWith('-')) {
+      const pf = /^-(?:Path|LiteralPath|FilePath)(?::([\s\S]*))?$/i.exec(tok)
+      if (pf) {
+        const val = pf[1] ?? tokens[i + 1]
+        if (val) targets.push(val)
+        if (!pf[1]) i += 1
+      } else if (/^-(?:Value|InputObject|Encoding|Width|Stream|ErrorAction|ea)$/i.test(tok)) {
+        i += 1
+      }
+      continue
+    }
+    if (targets.length === 0) targets.push(tok)
+  }
+  if (targets.length > 0) {
+    return targets.some((t) => !isExemptFile(t) && SOURCE_FILE.test(unquote(t)))
+  }
+  return PS_CMDLET_SRC.test(noComments)
+}
+
 function writesStagedHeredocVar(codeStmt: string, stagedVars: ReadonlySet<string>): boolean {
-  if (stagedVars.size === 0) return false
+  if (stagedVars.size === 0 || PS_STDOUT_PIPE.test(codeStmt)) return false
   for (const v of stagedVars) {
     const esc = v.replace('$', '\\$')
     const pipeOrRedir = new RegExp(`${esc}\\s*(?:${PS_PIPE_OUT}|${PS_REDIR})`, 'i')
-    const argWrite = new RegExp(`(?:\\b(?:Set-Content|Out-File|Add-Content|Tee-Object)\\b|${SC_AC})[^\\r\\n;]*${esc}\\b`, 'i')
+    const argWrite = new RegExp(
+      `(?:\\b(?:Set-Content|Out-File|Add-Content|Tee-Object)\\b|${SC_AC})[^\\r\\n;|&]*${esc}\\b`,
+      'i',
+    )
     if (pipeOrRedir.test(codeStmt) || argWrite.test(codeStmt)) return true
   }
   return false
@@ -373,19 +491,19 @@ function writesStagedHeredocVar(codeStmt: string, stagedVars: ReadonlySet<string
 function isNewItemSourceWrite(stmt: string): boolean {
   if (!PS_NEW_ITEM.test(stmt)) return false
   const explicit = PS_NEW_ITEM_PATH.exec(stmt)?.[1]
-  if (explicit) return SOURCE_EXT.test(unquote(explicit))
+  if (explicit) return SOURCE_FILE.test(unquote(explicit))
   const rest = stmt.replace(/^[\s\S]*?\b(?:New-Item|ni)\b/i, '')
   const tokens = tokenizePs(rest)
   for (let i = 0; i < tokens.length; i += 1) {
     const tok = tokens[i] ?? ''
     if (tok.startsWith('-')) {
       if (/^-(?:Value|ItemType|Type|Name)$/i.test(tok)) {
-        if (/^-Name$/i.test(tok) && SOURCE_EXT.test(unquote(tokens[i + 1] ?? ''))) return true
+        if (/^-Name$/i.test(tok) && SOURCE_FILE.test(unquote(tokens[i + 1] ?? ''))) return true
         i += 1
       }
       continue
     }
-    if (SOURCE_EXT.test(unquote(tok))) return true
+    if (SOURCE_FILE.test(unquote(tok))) return true
   }
   return false
 }
@@ -414,45 +532,28 @@ function referencesAnyVar(stmt: string, vars: ReadonlySet<string>): boolean {
   return false
 }
 
-function stripPsComments(src: string): string {
-  let out = ''
-  for (let i = 0; i < src.length; i += 1) {
-    const ch = src[i]
-    if (ch === "'" || ch === '"') {
-      const end = skipPsQuoted(src, i)
-      out += src.slice(i, end + 1)
-      i = end
-      continue
-    }
-    if (ch === '#' && (i === 0 || /\s/.test(src[i - 1] ?? ''))) {
-      const nl = src.indexOf('\n', i)
-      if (nl === -1) break
-      i = nl - 1
-      continue
-    }
-    out += ch
-  }
-  return out
-}
-
 function evaluatePowerShell(command: string): ShellGuardVerdict {
   const h = stripPsHeredocs(command)
   const stagedVars = new Set<string>()
   const bomVars = new Set<string>()
   const credVars = new Set<string>()
   for (const stmt of splitStatements(h, false)) {
-    const noComments = stripPsComments(stmt)
+    const noComments = stripComments(stmt, false)
     const code = stripQuoted(noComments, false)
     const assign = PS_HEREDOC_ASSIGN.exec(noComments)
     if (assign?.[1]) stagedVars.add(assign[1].toLowerCase())
     const varAssign = /^\s*(\$\w+)\s*=/.exec(code)?.[1]?.toLowerCase()
-    if (varAssign && PS_CRLF_BOM.test(noComments)) bomVars.add(varAssign)
+    if (varAssign && (PS_CRLF_BOM_CODE.test(code) || PS_CRLF_BOM_OP.test(noComments))) bomVars.add(varAssign)
     if (varAssign && PS_CREDENTIAL.test(code)) credVars.add(varAssign)
     if (REMOTE_EXEC.test(code)) continue
-    const hasInlineWriter = INLINE_WRITERS.some(([lang, write]) => lang.test(code) && write.test(noComments))
-    if (hasInlineWriter || BASH_SED_PERL.test(code)) return DENY_PS_WRITE
-    if (!PS_NON_UTF8.test(noComments)) {
-      const isBomOp = PS_CRLF_BOM.test(noComments) || referencesAnyVar(code, bomVars)
+    const innerBash = unwrapShellDashC(noComments, false)
+    if (innerBash !== null) {
+      const innerVerdict = evaluateBash(innerBash, 1)
+      if (!innerVerdict.allow) return innerVerdict
+    }
+    if (hasInlineWriter(code, noComments) || BASH_SED_PERL.test(code)) return DENY_PS_WRITE
+    if (!isNonUtf8PsOp(noComments, code)) {
+      const isBomOp = PS_CRLF_BOM_CODE.test(code) || PS_CRLF_BOM_OP.test(noComments) || referencesAnyVar(code, bomVars)
       const isCredOp = PS_CREDENTIAL.test(code) || referencesAnyVar(code, credVars)
       const isPatch =
         (PS_PIPE_PATCH.test(code) && !isExemptPipeTransfer(noComments)) ||
@@ -463,7 +564,7 @@ function evaluatePowerShell(command: string): ShellGuardVerdict {
         (PS_DOTNET_WRITE.test(code) && !isBomOp && !isCredOp) ||
         PS_HEREDOC_DIRECT.test(noComments) ||
         writesStagedHeredocVar(code, stagedVars) ||
-        (PS_CMDLET_WRITE.test(code) && !PS_STDOUT_PIPE.test(code) && (isPatch || PS_CMDLET_SRC.test(noComments))) ||
+        (PS_CMDLET_WRITE.test(code) && !PS_STDOUT_PIPE.test(code) && (isPatch || isCmdletSourceWrite(noComments))) ||
         isNewItemSourceWrite(noComments)
       if (isWrite) return DENY_PS_WRITE
     }
@@ -481,37 +582,95 @@ function evaluatePowerShell(command: string): ShellGuardVerdict {
       if (paths.length >= 2 && paths.some((p) => !isExemptFile(p))) return DENY_PS_READ
       if (paths.length === 1) {
         const s = unquote(paths[0] ?? '')
-        if (s.includes('*') && !isExemptFile(s) && SOURCE_EXT.test(s)) return DENY_PS_READ
+        if (s.includes('*') && !isExemptFile(s) && SOURCE_FILE.test(s)) return DENY_PS_READ
       }
     }
   }
   return ALLOW
 }
 
-function hasBashReadLoop(h: string): boolean {
-  for (const m of h.matchAll(BASH_FOR_LOOP)) {
-    const full = m[0]
-    const body = m[1]
-    if (body && BASH_LOOP_READER.test(body) && !BASH_LOOP_EXEMPT.test(full)) return true
+function hasBashReadLoop(rawStmt: string, codeStmt: string): boolean {
+  if (BASH_LOOP_EXEMPT.test(rawStmt)) return false
+  for (const m of codeStmt.matchAll(BASH_FOR_LOOP)) {
+    if (m[1] && BASH_LOOP_READER.test(m[1])) return true
   }
-  return false
+  for (const m of codeStmt.matchAll(BASH_WHILE_LOOP)) {
+    if (m[1] && BASH_LOOP_READER.test(m[1])) return true
+  }
+  return BASH_FIND_EXEC_READ.test(codeStmt)
 }
 
-function evaluateBash(command: string): ShellGuardVerdict {
+function isMultiFileBashCat(noComments: string): boolean {
+  const m = BASH_MULTI_CAT.exec(noComments)
+  if (!m) return false
+  const tail = m[1] ?? ''
+  if (BASH_AGGREGATOR_PIPE.test(tail)) return false
+  return true
+}
+
+function isLargeBashSedRead(noComments: string): boolean {
+  const m = BASH_SED_READ.exec(noComments)
+  if (!m?.[1] || !m[3]) return false
+  if (isExemptFile(m[3])) return false
+  const tail = m[4] ?? ''
+  if (BASH_AGGREGATOR_PIPE.test(tail)) return false
+  if (!m[2]) return false
+  if (m[2] === '$') return true
+  const span = Number(m[2]) - Number(m[1]) + 1
+  return span > MAX_SHORT_PEEK_LINES
+}
+
+function isLargeBashCatSlice(noComments: string): boolean {
+  const m = BASH_CAT_SLICE.exec(noComments)
+  if (!m?.[1] || !m[2]) return false
+  if (isExemptFile(m[1])) return false
+  const tail = m[4] ?? ''
+  if (BASH_AGGREGATOR_PIPE.test(tail)) return false
+  const tool = m[2].toLowerCase()
+  if (tool === 'nl') return true
+  const flags = m[3] ?? ''
+  if (tool === 'tail' && /(?:-n\s*\+|\s\+\d)/.test(flags)) return true
+  const bytes = /-c\s*(\d+)/.exec(flags)
+  if (bytes?.[1]) return Number(bytes[1]) > 2048
+  const lines = /(?:-n\s*|-|\s+)(\d+)\b/.exec(flags)
+  const count = lines?.[1] ? Number(lines[1]) : 10
+  return count > MAX_SHORT_PEEK_LINES
+}
+
+function hasRemoteLocalWritePipe(noComments: string, code: string): boolean {
+  if (!code.includes('|')) return false
+  const pipeIdx = code.indexOf('|')
+  const afterPipeCode = code.slice(pipeIdx)
+  if (BASH_SED_PERL.test(afterPipeCode)) return true
+  const teeMatch = BASH_TEE_SRC.exec(noComments)
+  if (teeMatch?.[1] && !isExemptFile(teeMatch[1])) return true
+  return hasInlineWriter(afterPipeCode, noComments)
+}
+
+function evaluateBash(command: string, depth = 0): ShellGuardVerdict {
   const h = stripBashHeredocs(command)
   for (const stmt of splitStatements(h, true)) {
-    const code = stripQuoted(stmt, true)
-    if (REMOTE_EXEC.test(code)) continue
-    const hasInlineWriter = INLINE_WRITERS.some(
-      ([lang, write]) => lang.test(code) && write.test(BASH_HD_TEST.test(code) ? command : stmt),
-    )
-    const isWrite = BASH_HD_WRITE.test(code) || BASH_SED_PERL.test(code) || hasInlineWriter
+    const noComments = stripComments(stmt, true)
+    const code = stripQuoted(noComments, true)
+    if (REMOTE_EXEC.test(code)) {
+      if (hasRemoteLocalWritePipe(noComments, code)) return DENY_BASH_WRITE
+      continue
+    }
+    if (depth < 2) {
+      const inner = unwrapShellDashC(noComments, true)
+      if (inner !== null) {
+        const innerVerdict = evaluateBash(inner, depth + 1)
+        if (!innerVerdict.allow) return innerVerdict
+      }
+    }
+    const payload = BASH_HD_TEST.test(code) ? command : noComments
+    const isWrite = BASH_HD_WRITE.test(code) || BASH_SED_PERL.test(code) || hasInlineWriter(code, payload)
     if (isWrite) return DENY_BASH_WRITE
     if (
-      hasBashReadLoop(code) ||
-      BASH_MULTI_CAT.test(stmt) ||
-      (BASH_SED_READ.test(stmt) && !PS_EXEMPT_FILE.test(stmt)) ||
-      (BASH_CAT_SLICE.test(stmt) && !PS_EXEMPT_FILE.test(stmt))
+      hasBashReadLoop(noComments, code) ||
+      isMultiFileBashCat(noComments) ||
+      isLargeBashSedRead(noComments) ||
+      isLargeBashCatSlice(noComments)
     ) {
       return DENY_BASH_READ
     }
