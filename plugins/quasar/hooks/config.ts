@@ -14,7 +14,6 @@ type BoolFlags = {
   readonly guardShellFileOps: boolean
   readonly keepCheckExitCode: boolean
   readonly guardToolLabelLanguage: boolean
-  readonly fixReplyPunctuation: boolean
 }
 
 export interface RawConfig extends BoolFlags {
@@ -170,7 +169,6 @@ export function parseRawConfig(raw: string): RawConfig {
     guardShellFileOps: optBool(d.guardShellFileOps, 'guardShellFileOps') ?? false,
     keepCheckExitCode: optBool(d.keepCheckExitCode, 'keepCheckExitCode') ?? false,
     guardToolLabelLanguage: optBool(d.guardToolLabelLanguage, 'guardToolLabelLanguage') ?? false,
-    fixReplyPunctuation: optBool(d.fixReplyPunctuation, 'fixReplyPunctuation') ?? false,
     removeAttachments: strList(d.removeAttachments, 'removeAttachments'),
     deferTools: strList(d.deferTools, 'deferTools'),
     deferWhenPresent: strMap(d.deferWhenPresent, 'deferWhenPresent'),
@@ -243,7 +241,6 @@ export async function readConfig($: CoreEngineInterface): Promise<TrimConfig> {
     guardShellFileOps: p.guardShellFileOps,
     keepCheckExitCode: p.keepCheckExitCode,
     guardToolLabelLanguage: p.guardToolLabelLanguage,
-    fixReplyPunctuation: p.fixReplyPunctuation,
     removeAttachments: new Set(p.removeAttachments),
     deferTools: new Set(p.deferTools),
     deferWhenPresent: new Map(Object.entries(p.deferWhenPresent)),

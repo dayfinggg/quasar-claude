@@ -22,7 +22,6 @@ import {
   isHumanPromptOrigin,
   recordSubmittedPromptScript,
 } from './label-guard.js'
-import { rewriteReply } from './reply-punctuation.js'
 import { createRuleTracker, saveRules, takeOutdatedRules } from './rule-refresh.js'
 import { evaluateShellCommand, keepCheckExitCode } from './shell-guard.js'
 
@@ -149,14 +148,6 @@ export function register(on: On): void {
     const added = [...(outdatedRules ? [outdatedRules] : []), ...selectSubmitContext(cfg, model)]
     return added.length > 0 ? next({ ...e, context: [...(e.context ?? []), ...added] }) : next(e)
   }).catch(($, e, next) => next(e))
-
-  on('turn.step', async function* ($, e, next) {
-    const isReply = e.agentId === undefined && ruleTracker.isInPrompt
-    if (!isReply || !(await loadConfig($, configCache)).fixReplyPunctuation) return yield* next(e)
-    const stream = next(e)
-    yield* rewriteReply(stream)
-    return stream.result
-  })
 
   on('classic.PreToolUse', { tool: ['PowerShell', 'Bash'] }, async ($, e, next) => {
     const cfg = await loadConfig($, configCache)

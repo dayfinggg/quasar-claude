@@ -72,7 +72,6 @@
   "guardShellFileOps": true,
   "keepCheckExitCode": true,
   "guardToolLabelLanguage": true,
-  "fixReplyPunctuation": true,
   "removeAttachments": [
     "total_tokens_reminder",
     "silent_turn_reminder"
