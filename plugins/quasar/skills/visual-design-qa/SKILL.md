@@ -24,6 +24,12 @@ Keep touch/pointer targets at least 24x24 CSS px with clearance (44x44 to 48x48 
 <defect_first_visual_qa>
 Defeat blind-faith-in-text bias (CSS intent overriding pixels), patch-downsampling blindness (downscaled full-page captures hiding 1-4px misalignment or clipped descenders), and visual sycophancy (spotting flaws yet self-approving) with a two-stage verification loop.
 
-1. Run a live browser DOM geometry probe before reading screenshots, following the concrete Playwright checks and viewport/state matrix in [dom-probe.md](./references/dom-probe.md).
+1. Run a live browser DOM geometry probe with Playwright before reading screenshots. Wait for `document.fonts.ready`, network settle, decoded images, disabled animations, and parked pointer, then assert zero `console.error`, `pageerror`, failed assets, or broken images (`naturalWidth === 0`) and check every item below in page evaluation.
+   - Document horizontal overflow (`document.documentElement.scrollWidth > document.documentElement.clientWidth`) and clipped labels, headings, buttons, badges, or cards (`scrollWidth > clientWidth + 1` or `scrollHeight > clientHeight + 1`).
+   - Sibling overlap and viewport edge bleed via `getBoundingClientRect()`.
+   - Sticky headers or footers occluding `document.activeElement` during keyboard Tab walks.
+   - Target sizes, form font sizes, and loaded font families (`document.fonts` + `getComputedStyle`).
+   - Contrast (`axe-core` when available) and layout shift via `PerformanceObserver`.
+   - The same checks across mobile (`375x812` plus `320px` reflow spot-check), tablet (`768x1024` when grids shift), desktop (`1280x800` or `1440x900`), dark and light themes (`prefers-color-scheme`), `prefers-reduced-motion`, keyboard Tab walk, hover, `:focus-visible`, active, disabled, loading, empty, error, and long-string localization overflow stress.
 2. Capture lossless PNG viewport overviews within native resolution budgets alongside zoomed or cropped high-res region screenshots (`locator.screenshot()` or 768-1280px quadrants) of headers, heroes, dense tables, forms, cards, modals, and icon-label rows. Inspect pixels before consulting CSS, run a quadrant scan assuming bugs exist, refuse to wave away spotted flaws as minor, fix root causes in tokens, flex/grid layout, or stacking contexts rather than magic offsets or z-index escalation, and repeat the DOM probe plus region re-capture until zero in-scope defects remain.
 </defect_first_visual_qa>

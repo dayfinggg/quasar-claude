@@ -25,6 +25,7 @@ import {
 } from './label-guard.js'
 import { createRuleTracker, saveRules, takeOutdatedRules } from './rule-refresh.js'
 import { evaluateShellCommand, keepCheckExitCode } from './shell-guard.js'
+import { recallSkills, rememberSkill, replaceEngineCopy, type RenderedSkills } from './skill-memory.js'
 
 const POST_COMPACT_SKILL_NOTE =
   '<post_compaction_skills>Treat any re-attached skills as active operational rules rather than passive background, and re-invoke any listed skill via Skill (plus linked companion references) before acting in its domain if its full instructions were dropped by compaction.</post_compaction_skills>'
@@ -85,6 +86,7 @@ export function register(on: On): void {
   const configCache = createConfigCache()
   const scriptCache = createSessionScriptCache()
   const ruleTracker = createRuleTracker()
+  const renderedSkills: RenderedSkills = new Map()
 
   on('prompt.section', async ($, e, next) =>
     (await loadConfig($, configCache)).removeSections.has(e.name) ? { text: null } : next(e),
@@ -143,6 +145,28 @@ export function register(on: On): void {
     return res.text ? { text: filterSkillListing(cfg, res.text) } : res
   }).catch(($, e, next) => next(e))
 
+  on('prompt.attachment', { type: 'invoked_skills' }, async ($, e, next) => {
+    const res = await next(e)
+    return res.text && !e.agentId ? { text: await replaceEngineCopy($, res.text) } : res
+  }).catch(($, e, next) => next(e))
+
+  on('skill.prompt', async ($, e, next) => {
+    const res = await next(e)
+    renderedSkills.set(res.text, e.skill)
+    return res
+  }).catch(($, e, next) => next(e))
+
+  on('session.append', { door: ['tool-message', 'note'] }, async ($, e, next) => {
+    const res = await next(e)
+    if (e.agentId || !e.message.isMeta) return res
+    for (const { text } of e.message.content) {
+      if (typeof text !== 'string') continue
+      const name = renderedSkills.get(text)
+      if (name !== undefined) await rememberSkill($, name, text)
+    }
+    return res
+  }).catch(($, e, next) => next(e))
+
   on('prompt.submit', async ($, e, next) => {
     if (e.command || e.isMeta || !isHumanPromptOrigin(e.origin)) return next(e)
     const [cfg, model] = await Promise.all([loadConfig($, configCache), $.session.model()])
@@ -194,10 +218,12 @@ export function register(on: On): void {
       if (e.source === 'compact') await saveRules($, selectRuleSections(cfg, await $.session.model()))
     }
     if (e.source !== 'compact') return res
-    const withSubagent = e.agent_id
-      ? appendAdditionalContext(res, selectSubagentContext(cfg, e.agent_type))
-      : res
-    return appendAdditionalContext(withSubagent, POST_COMPACT_SKILL_NOTE)
+    if (e.agent_id) {
+      const withSubagent = appendAdditionalContext(res, selectSubagentContext(cfg, e.agent_type))
+      return appendAdditionalContext(withSubagent, POST_COMPACT_SKILL_NOTE)
+    }
+    const kept = [(await recallSkills($)) ?? POST_COMPACT_SKILL_NOTE, ...selectSubmitContext(cfg, await $.session.model())]
+    return kept.reduce(appendAdditionalContext, res)
   }).catch(($, e, next) => next(e))
 
   on('session.compact', async ($, e, next) => {

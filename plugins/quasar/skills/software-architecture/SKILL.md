@@ -10,7 +10,7 @@ Apply this guidance within the requested scope without drive-by refactors of unt
 <design_before_coding>
 Inspect module boundaries, shared utilities, domain types, and conventions first so new code extends existing seams instead of reinventing helpers. Settle responsibilities, narrow interfaces, data shapes, algorithmic complexity, state transitions, and failure contracts before editing.
 
-For non-trivial boundaries, compare two distinct interface shapes mentally (Design It Twice) and pick the simpler, deeper contract. Migrate legacy subsystems incrementally behind a Strangler Fig seam over big-bang rewrites, sweeping downstream callers, tests, and migrations together and deleting replaced paths inside touched scope rather than gating dead paths behind flags.
+For non-trivial boundaries, compare two distinct interface shapes mentally (Design It Twice) and pick the simpler, deeper contract. Migrate legacy subsystems incrementally behind a Strangler Fig seam over big-bang rewrites, sweeping downstream callers, tests, and migrations together and deleting an old path only when the task says to retire it, because users still rely on it until then.
 </design_before_coding>
 
 <deep_modules_and_boundaries>
