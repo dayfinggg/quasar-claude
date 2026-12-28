@@ -24,6 +24,8 @@ Keep touch/pointer targets at least 24x24 CSS px with clearance (44x44 to 48x48 
 <defect_first_visual_qa>
 Defeat blind-faith-in-text bias (CSS intent overriding pixels), patch-downsampling blindness (downscaled full-page captures hiding 1-4px misalignment or clipped descenders), and visual sycophancy (spotting flaws yet self-approving) with a two-stage verification loop.
 
+Test new controls along the visitor's path (home, click through, use, Back, return, use again), because code wired on first load dies after in-page navigation.
+
 1. Run a live browser DOM geometry probe with Playwright before reading screenshots. Wait for `document.fonts.ready`, network settle, decoded images, disabled animations, and parked pointer, then assert zero `console.error`, `pageerror`, failed assets, or broken images (`naturalWidth === 0`) and check every item below in page evaluation.
    - Document horizontal overflow (`document.documentElement.scrollWidth > document.documentElement.clientWidth`) and clipped labels, headings, buttons, badges, or cards (`scrollWidth > clientWidth + 1` or `scrollHeight > clientHeight + 1`).
    - Sibling overlap and viewport edge bleed via `getBoundingClientRect()`.

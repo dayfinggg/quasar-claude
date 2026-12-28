@@ -20,7 +20,7 @@ Change one variable per diagnostic step so behavioral shifts map to one cause, a
 </hypothesize_and_bisect>
 
 <performance_and_distributed_branch>
-For slow queries, latency spikes, CPU saturation, or memory growth, capture a repeatable baseline under realistic scale before changing code. Gather concrete evidence (CPU flamegraphs, live `EXPLAIN` plans showing sequential scans or sort spills, DB lock/wait views such as `pg_stat_activity`, or correlation/trace IDs across service hops). For suspected memory leaks, capture and diff at least two heap snapshots separated by repeated load cycles rather than guessing from a single snapshot.
+For slow queries, latency spikes, CPU saturation, or memory growth, capture a repeatable baseline under realistic scale before changing code, on a copy of the data or with one time-limited query at a time, because heavy reads on a live server stall its visitors. Gather concrete evidence (CPU flamegraphs, live `EXPLAIN` plans showing sequential scans or sort spills, DB lock/wait views such as `pg_stat_activity`, or correlation/trace IDs across service hops). For suspected memory leaks, capture and diff at least two heap snapshots separated by repeated load cycles rather than guessing from a single snapshot.
 </performance_and_distributed_branch>
 
 <root_cause_repair_and_pivot>
