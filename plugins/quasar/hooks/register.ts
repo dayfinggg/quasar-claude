@@ -6,6 +6,7 @@ import {
   appendMissingDeferredTools,
   collectDeferredTools,
   composePromptSections,
+  dropPreloadedTools,
   filterMcpInstructions,
   filterSkillListing,
   isHiddenMcpTool,
@@ -107,11 +108,13 @@ export function register(on: On): void {
     const needsAvailable = cfg.deferWhenPresent.has(e.tool) && !isHiddenMcpTool(cfg, e.tool)
     const available = needsAvailable ? await listAvailableToolNames($) : new Set<string>()
     const isDeferred = shouldDeferTool(cfg, e.tool, available)
-    if (description === undefined && !isDeferred) return res
+    const isPreloaded = !isDeferred && cfg.preloadTools.has(e.tool)
+    if (description === undefined && !isDeferred && !isPreloaded) return res
     return {
       ...res,
       ...(description !== undefined ? { description } : {}),
       ...(isDeferred ? { isDeferred: true } : {}),
+      ...(isPreloaded ? { isDeferred: false } : {}),
     }
   }).catch(($, e, next) => next(e))
 
@@ -127,7 +130,7 @@ export function register(on: On): void {
   on('prompt.attachment', { type: 'deferred_tools_delta' }, async ($, e, next) => {
     const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
     if (!res.text) return res
-    return { text: appendMissingDeferredTools(res.text, collectDeferredTools(cfg, await listAvailableToolNames($))) }
+    return { text: appendMissingDeferredTools(dropPreloadedTools(res.text, cfg.preloadTools), collectDeferredTools(cfg, await listAvailableToolNames($))) }
   }).catch(($, e, next) => next(e))
 
   on('prompt.attachment', { type: 'mcp_instructions_delta' }, async ($, e, next) => {

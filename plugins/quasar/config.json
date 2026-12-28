@@ -83,6 +83,7 @@
     "ReportFindings",
     "ListAgents"
   ],
+  "preloadTools": ["WebSearch"],
   "deferWhenPresent": {
     "Bash": "PowerShell"
   },

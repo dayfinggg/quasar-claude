@@ -26,6 +26,7 @@ export interface RawConfig extends BoolFlags {
   readonly submitContext: readonly SubmitContextFileConfig[]
   readonly removeAttachments: readonly string[]
   readonly deferTools: readonly string[]
+  readonly preloadTools: readonly string[]
   readonly deferWhenPresent: Readonly<Record<string, string>>
   readonly overrideToolDescriptions: Readonly<Record<string, string>>
   readonly hideMcpToolPrefixes: readonly string[]
@@ -44,6 +45,7 @@ export interface TrimConfig extends BoolFlags {
   readonly submitContext: readonly { readonly models?: readonly string[]; readonly text: string }[]
   readonly removeAttachments: ReadonlySet<string>
   readonly deferTools: ReadonlySet<string>
+  readonly preloadTools: ReadonlySet<string>
   readonly deferWhenPresent: ReadonlyMap<string, string>
   readonly toolDescriptions: ReadonlyMap<string, string>
   readonly hideMcpPrefixes: readonly string[]
@@ -171,6 +173,7 @@ export function parseRawConfig(raw: string): RawConfig {
     guardToolLabelLanguage: optBool(d.guardToolLabelLanguage, 'guardToolLabelLanguage') ?? false,
     removeAttachments: strList(d.removeAttachments, 'removeAttachments'),
     deferTools: strList(d.deferTools, 'deferTools'),
+    preloadTools: strList(d.preloadTools, 'preloadTools'),
     deferWhenPresent: strMap(d.deferWhenPresent, 'deferWhenPresent'),
     overrideToolDescriptions: strMap(d.overrideToolDescriptions, 'overrideToolDescriptions', true),
     hideMcpToolPrefixes: strList(d.hideMcpToolPrefixes, 'hideMcpToolPrefixes'),
@@ -243,6 +246,7 @@ export async function readConfig($: CoreEngineInterface): Promise<TrimConfig> {
     guardToolLabelLanguage: p.guardToolLabelLanguage,
     removeAttachments: new Set(p.removeAttachments),
     deferTools: new Set(p.deferTools),
+    preloadTools: new Set(p.preloadTools),
     deferWhenPresent: new Map(Object.entries(p.deferWhenPresent)),
     toolDescriptions: new Map(descriptions.filter((d) => d !== null)),
     hideMcpPrefixes: p.hideMcpToolPrefixes,

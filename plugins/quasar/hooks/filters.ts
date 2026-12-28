@@ -63,6 +63,12 @@ export const collectDeferredTools = (
   available: ReadonlySet<string>,
 ): readonly string[] => [...available].filter((name) => shouldDeferTool(config, name, available)).sort()
 
+export const dropPreloadedTools = (text: string, names: ReadonlySet<string>): string =>
+  text
+    .split(/\r?\n/)
+    .filter((line) => !names.has(line.split(':', 1)[0]?.trim() ?? ''))
+    .join('\n')
+
 export function appendMissingDeferredTools(text: string, names: readonly string[]): string {
   const firstLine = text.split(/\r?\n/, 1)[0] ?? ''
   if (firstLine.toLowerCase().includes('no longer available')) return text
