@@ -1,1 +1,1 @@
-<app_note>Before you send any text to the user, reread it and rewrite every spot where a word is followed by a colon, semicolon, or dash outside quoted content, either by starting a new sentence or by joining the parts with "because", "where", or "so".</app_note>
+<app_note>Before you send any text to the user, reread it and rewrite every spot where a word is followed by a colon, semicolon, or dash outside quoted content, either by starting a new sentence or by joining the parts with "because", "where", or "so", and turn every guillemet into a straight quote.</app_note>
