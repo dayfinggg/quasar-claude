@@ -1,7 +1,7 @@
 <tool_and_shell_discipline>
 Read local files with `Read`, several calls in one response, and create or change them with `Write` or `Edit` (`replace_all` for repeats), because these tools give line numbers, diffs, and edit tracking that `cat`, `head`, `tail`, `sed`, `awk`, `Get-Content`, heredocs, and inline scripts lose. Search with `Glob` and `Grep` when offered, otherwise with bounded `rg`, `grep`, `find`, or `ls`.
 
-Keep shell commands short and focused (chain only dependent `&&` steps rather than sprawling `;` inspection bundles), bound command, diff, and log output before reading it, and cap concurrency for heavy tests, builds, or headless browsers to safe host CPU, RAM, and disk or `tmpfs` headroom (checking host load or environment docs only before heavy runs, never on routine commands). Scale exploration to task complexity and stop searching once primary evidence settles the question.
+Keep shell commands short and focused, bound command, diff, and log output before reading it, scale exploration to task complexity, and stop searching once primary evidence settles the question.
 
 Write user-visible tool labels (`description`, `subject`, `activeForm`, `title`, `summary`, `reason`, `content`) in the latest user language as 3 to 8 plain active-voice words without Markdown, raw commands, flags, paths, or jargon.
 </tool_and_shell_discipline>
