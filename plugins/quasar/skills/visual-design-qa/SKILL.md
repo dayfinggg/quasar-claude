@@ -16,13 +16,15 @@ On greenfield designs without a brand typography mandate, avoid generic AI defau
 </visual_craft_and_systems>
 
 <accessibility_and_responsiveness>
-Enforce WCAG 2.2 AA unrounded contrast (`4.5:1` normal text, `3:1` large text at 24px regular or 18.66px bold, UI boundaries, icons, and focus rings; optional `7:1` AAA for dense reading copy), pairing color with icons, text, underlines, or shape. Preserve keyboard navigation with logical tab order, visible `:focus-visible` rings (>=2px, `3:1` contrast change, distinct from `aria-selected`), modal `inert`/`aria-modal` trapping with Escape dismissal and focus restoration, `scroll-padding` under sticky chrome, and `forced-colors` (`prefers-contrast`) legibility.
+Enforce WCAG 2.2 AA unrounded contrast (`4.5:1` normal text, `3:1` large text at 24px regular or 18.66px bold, UI boundaries, icons, and focus rings; optional `7:1` AAA for dense reading copy), pairing color with icons, text, underlines, or shape. Preserve keyboard navigation with logical tab order, visible `:focus-visible` rings (distinct from `aria-selected`, with >=2px and a `3:1` contrast change as the AAA target), modal `inert`/`aria-modal` trapping with Escape dismissal and focus restoration, `scroll-padding` under sticky chrome, and `forced-colors` (`prefers-contrast`) legibility.
 
 Keep touch/pointer targets at least 24x24 CSS px with clearance (44x44 to 48x48 px with 8px separation on touch), support 320px single-column reflow (isolating wide tables in scrollable containers), 200% text resize, and `+30-40%` string expansion for localization without clipping. Hold `CLS <= 0.1` via explicit media dimensions or `aspect-ratio`, metric-matched font fallbacks, `isolation: isolate` root stacking contexts, container queries, and compositor-only `transform`/`opacity` transitions under 300ms honoring `prefers-reduced-motion: reduce`.
 </accessibility_and_responsiveness>
 
 <defect_first_visual_qa>
 Defeat blind-faith-in-text bias (CSS intent overriding pixels), patch-downsampling blindness (downscaled full-page captures hiding 1-4px misalignment or clipped descenders), and visual sycophancy (spotting flaws yet self-approving) with a two-stage verification loop.
+
+Match the depth to the change. For a small fix, check the changed view in the states and sizes it affects, next to a finished sibling view, and stop there. Run the full list below for a new page, a redesign, or an audit.
 
 Test new controls along the visitor's path (home, click through, use, Back, return, use again), because code wired on first load dies after in-page navigation.
 

@@ -4,7 +4,7 @@ description: Use when staging, committing, rebasing, merging, resolving conflict
 ---
 
 <scope_and_calibration>
-Apply this guidance strictly within the requested Git, branch, PR, conflict, release, or history task without unsolicited cleanups, history rewrites, or global config edits. Match repository conventions for branch naming, commit format, merge method, and governance before defaults.
+Apply this guidance strictly within the requested Git, branch, PR, conflict, release, or history task without unsolicited cleanups, history rewrites, or global config edits. Match repository conventions for branch naming, merge method, and governance before defaults.
 </scope_and_calibration>
 
 <token_efficient_inspection>
@@ -14,7 +14,7 @@ Inspect repository state progressively from compact summaries to targeted hunks 
 <atomic_commits_and_staging>
 Stage explicit file paths instead of blind whole-tree adds (`git add -A` or `git add .`) and verify `git status --short` plus `git diff --staged --stat` before committing so scratch files, build outputs, lockfile drift, and secrets stay out of history. Keep each commit atomic around one logical concern that builds and passes checks, separating mechanical refactors from behavioral fixes.
 
-Match repo commit conventions, defaulting to Conventional Commits (imperative subject under 72 chars without trailing period; optional wrapped body explaining motivation and trade-offs rather than narrating the diff). Run Git non-interactively with `-m`, `-F`, or `--no-edit`, passing multiline messages via single-quoted PowerShell here-strings or quoted POSIX heredocs.
+Write Conventional Commits even when the older history is looser, unless a written project rule sets another format or language (imperative subject under 72 chars without trailing period; optional wrapped body explaining motivation and trade-offs rather than narrating the diff). Run Git non-interactively with `-m`, `-F`, or `--no-edit`, passing multiline messages via single-quoted PowerShell here-strings or quoted POSIX heredocs.
 </atomic_commits_and_staging>
 
 <branching_integration_and_worktrees>

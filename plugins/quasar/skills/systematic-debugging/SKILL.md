@@ -14,7 +14,7 @@ For intermittent flakes or races, raise reproduction frequency first via repetit
 </reproduce_and_minimize>
 
 <hypothesize_and_bisect>
-Form 3 to 5 ranked, falsifiable hypotheses anchored in observed symptoms and recent changes (commits, configs, deps, data shifts), testing high-probability common causes (horses) before exotic platform defects (zebras). Shrink the suspect surface via binary search across boundaries (ingress, parsing, domain core, storage, network, rendering) or commit bisection. Treat disconfirming negative results as decisive evidence eliminating whole hypothesis classes rather than rationalizing them away.
+When the evidence does not already show the cause, form 3 to 5 ranked, falsifiable hypotheses anchored in observed symptoms and recent changes (commits, configs, deps, data shifts), testing high-probability common causes (horses) before exotic platform defects (zebras). Shrink the suspect surface via binary search across boundaries (ingress, parsing, domain core, storage, network, rendering) or commit bisection. Treat disconfirming negative results as decisive evidence eliminating whole hypothesis classes rather than rationalizing them away.
 
 Change one variable per diagnostic step so behavioral shifts map to one cause, and mark any temporary instrumentation with one consistent grep-friendly tag so every probe is removed before completion.
 </hypothesize_and_bisect>
