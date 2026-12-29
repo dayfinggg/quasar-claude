@@ -8,6 +8,9 @@ const SKILL_BOUNDARY = /\n(?=- [^\s:()]+(?::[^\s:()]+)*(?: \([^)\n]+\))?: )/u
 const SKILL_LINE = /^- ([^\s:()]+(?::[^\s:()]+)*(?: \([^)\n]+\))?): /u
 const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})(.*)$/
 const SERVER_PREFIX = /^(?:claude\.ai |plugin:)/i
+const PARALLEL_SLOW_HINT = /Split slow commands\b[^.]*\bat the same time\b[^.]*\./
+const SERIAL_SLOW_HINT =
+  'Run a narrower part of a slow suite while you work, and run heavy commands one after another, because each of them already uses several cores.'
 
 export function matchesModel(models: readonly string[] | undefined, model: string): boolean {
   if (!models?.length) return true
@@ -163,6 +166,8 @@ export function stripBashFirstGuidance(text: string): string | null {
   const kept = blocks.filter((b) => !BASH_FIRST.test(b.trim()))
   return kept.length === 1 && AUTO_MODE_HEADER.test(kept[0]?.trim() ?? '') ? null : kept.join('\n\n')
 }
+
+export const serializeSlowCommandHint = (text: string): string => text.replace(PARALLEL_SLOW_HINT, SERIAL_SLOW_HINT)
 
 export function mergeCompactInstructions(
   existing: string | undefined,

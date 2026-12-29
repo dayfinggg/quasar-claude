@@ -13,6 +13,7 @@ import {
   mergeCompactInstructions,
   selectRuleSections,
   selectSubmitContext,
+  serializeSlowCommandHint,
   shouldDeferTool,
   stripBashFirstGuidance,
 } from './filters.js'
@@ -127,6 +128,11 @@ export function register(on: On): void {
   on('prompt.attachment', { type: 'auto_mode' }, async ($, e, next) => {
     const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
     return cfg.stripAutoModeBashFirst && res.text ? { text: stripBashFirstGuidance(res.text) } : res
+  }).catch(($, e, next) => next(e))
+
+  on('prompt.attachment', { type: 'critical_system_reminder' }, async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    return cfg.serializeSlowCommandHint && res.text ? { text: serializeSlowCommandHint(res.text) } : res
   }).catch(($, e, next) => next(e))
 
   on('prompt.attachment', { type: 'deferred_tools_delta' }, async ($, e, next) => {

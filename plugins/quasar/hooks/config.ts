@@ -11,6 +11,7 @@ export type SubmitContextFileConfig = ScopedFile
 
 type BoolFlags = {
   readonly stripAutoModeBashFirst: boolean
+  readonly serializeSlowCommandHint: boolean
   readonly guardShellFileOps: boolean
   readonly keepCheckExitCode: boolean
   readonly guardToolLabelLanguage: boolean
@@ -168,6 +169,7 @@ export function parseRawConfig(raw: string): RawConfig {
     forkSubagentContextFile: optPath(d.forkSubagentContextFile, 'forkSubagentContextFile'),
     submitContext: scopedList(d.submitContext, 'submitContext', (entry) => entry),
     stripAutoModeBashFirst: optBool(d.stripAutoModeBashFirst, 'stripAutoModeBashFirst') ?? false,
+    serializeSlowCommandHint: optBool(d.serializeSlowCommandHint, 'serializeSlowCommandHint') ?? false,
     guardShellFileOps: optBool(d.guardShellFileOps, 'guardShellFileOps') ?? false,
     keepCheckExitCode: optBool(d.keepCheckExitCode, 'keepCheckExitCode') ?? false,
     guardToolLabelLanguage: optBool(d.guardToolLabelLanguage, 'guardToolLabelLanguage') ?? false,
@@ -241,6 +243,7 @@ export async function readConfig($: CoreEngineInterface): Promise<TrimConfig> {
     forkSubagentContext,
     submitContext: submitEntries.filter((s) => s !== null),
     stripAutoModeBashFirst: p.stripAutoModeBashFirst,
+    serializeSlowCommandHint: p.serializeSlowCommandHint,
     guardShellFileOps: p.guardShellFileOps,
     keepCheckExitCode: p.keepCheckExitCode,
     guardToolLabelLanguage: p.guardToolLabelLanguage,

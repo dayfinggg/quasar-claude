@@ -69,6 +69,7 @@
     }
   ],
   "stripAutoModeBashFirst": true,
+  "serializeSlowCommandHint": true,
   "guardShellFileOps": true,
   "keepCheckExitCode": true,
   "guardToolLabelLanguage": true,
