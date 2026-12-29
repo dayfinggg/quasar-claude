@@ -1,6 +1,6 @@
 ---
 name: ops-and-migrations
-description: Use when touching remote hosts, containers, reverse proxies, DNS, TLS, cron jobs, systemd units, database schema migrations, backups, or multi-host rollouts, even alongside coding or Git work. Not for purely local code edits with no server, container, proxy, or migration changes.
+description: Use when deploying or releasing to staging or production, restarting services, working on a remote server over SSH, or touching containers, reverse proxies, DNS, TLS, cron jobs, systemd units, databases, schema migrations, backups, or multi-host rollouts, even alongside coding or Git work. Not for purely local code edits with no server, container, proxy, or migration changes.
 ---
 
 <scope_and_calibration>

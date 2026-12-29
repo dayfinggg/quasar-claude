@@ -1,6 +1,6 @@
 ---
 name: software-architecture
-description: Use when implementing features, modifying or refactoring frontend or backend modules, shared components, services, APIs, schemas, or multi-file code in any non-trivial codebase, even alongside UI, debugging, research, or ops work. Not for single-line typo fixes, pure copy edits, or config-only tweaks.
+description: Use when implementing features, or fixing, modifying, or refactoring the code of frontend or backend modules, shared components, services, APIs, schemas, or multi-file code in any non-trivial codebase, even alongside UI, debugging, research, or ops work. Not for single-line typo fixes, pure copy edits, or config-only tweaks.
 ---
 
 <scope_and_calibration>
