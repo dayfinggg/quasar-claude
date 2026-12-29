@@ -751,6 +751,37 @@ function evaluateBash(command: string, depth = 0): ShellGuardVerdict {
   return ALLOW
 }
 
+const SETUP_STATEMENT = /^(?:cd|set|export|pushd|popd)\b|^(?:[A-Za-z_]\w*=(?:\S*|"[^"]*"|'[^']*')\s*)+$|^(?:fi|else|done|esac|\{|\})$/
+const LOOP_BODY = /^(?:for|while|until)\b[\s\S]*?\bdo\b([\s\S]*)\bdone\b/
+const MAX_STEP_DEPTH = 3
+
+function findRemoteScript(stmt: string): string | null {
+  for (let i = 0; i < stmt.length; i += 1) {
+    if (stmt[i] !== "'" && stmt[i] !== '"') continue
+    const end = skipBashQuoted(stmt, i)
+    const inner = stmt.slice(i + 1, end)
+    if (/[;\n]|&&|\|\|/.test(inner)) return inner
+    i = end
+  }
+  return null
+}
+
+export function countSteps(tool: GuardedShellTool, command: string, depth = 0): number {
+  if (depth > MAX_STEP_DEPTH) return 1
+  const bash = tool === 'Bash'
+  let steps = 0
+  for (const stmt of splitStatements(bash ? stripBashHeredocs(command) : stripPsHeredocs(command), bash)) {
+    const text = stripComments(stmt, bash).trim()
+    if (!text || SETUP_STATEMENT.test(text)) continue
+    const inner =
+      (bash ? LOOP_BODY.exec(text)?.[1] : undefined) ??
+      unwrapShellDashC(text, bash) ??
+      (REMOTE_EXEC.test(stripQuoted(text, bash)) ? findRemoteScript(text) : null)
+    steps += inner ? Math.max(1, countSteps('Bash', inner, depth + 1)) : 1
+  }
+  return steps
+}
+
 export function evaluateShellCommand(tool: GuardedShellTool, command: string): ShellGuardVerdict {
   return tool === 'PowerShell' ? evaluatePowerShell(command) : evaluateBash(command)
 }

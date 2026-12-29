@@ -70,6 +70,7 @@
   ],
   "stripAutoModeBashFirst": true,
   "serializeSlowCommandHint": true,
+  "noteLongCommands": true,
   "guardShellFileOps": true,
   "keepCheckExitCode": true,
   "guardToolLabelLanguage": true,

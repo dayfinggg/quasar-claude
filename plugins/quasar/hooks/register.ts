@@ -25,6 +25,7 @@ import {
   recordSubmittedPromptScript,
 } from './label-guard.js'
 import { createRuleTracker, saveRules, takeOutdatedRules } from './rule-refresh.js'
+import { allowSlowHint, createRunNotes, isRepeatedSlowHint, loopKey, noteLongCommand } from './run-notes.js'
 import { evaluateShellCommand, keepCheckExitCode } from './shell-guard.js'
 import { recallSkills, rememberSkill, replaceEngineCopy, type RenderedSkills } from './skill-memory.js'
 
@@ -88,6 +89,7 @@ export function register(on: On): void {
   const scriptCache = createSessionScriptCache()
   const ruleTracker = createRuleTracker()
   const renderedSkills: RenderedSkills = new Map()
+  const runNotes = createRunNotes()
 
   on('prompt.section', async ($, e, next) =>
     (await loadConfig($, configCache)).removeSections.has(e.name) ? { text: null } : next(e),
@@ -132,7 +134,8 @@ export function register(on: On): void {
 
   on('prompt.attachment', { type: 'critical_system_reminder' }, async ($, e, next) => {
     const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
-    return cfg.serializeSlowCommandHint && res.text ? { text: serializeSlowCommandHint(res.text) } : res
+    if (!cfg.serializeSlowCommandHint || !res.text) return res
+    return { text: isRepeatedSlowHint(runNotes, loopKey(e.agentId), res.text) ? null : serializeSlowCommandHint(res.text) }
   }).catch(($, e, next) => next(e))
 
   on('prompt.attachment', { type: 'deferred_tools_delta' }, async ($, e, next) => {
@@ -197,6 +200,13 @@ export function register(on: On): void {
     return { updatedInput: { ...input, command }, ...(await next({ ...e, command })) }
   }).catch(($, e, next) => next(e))
 
+  on('tool.call', { tool: ['PowerShell', 'Bash'] }, async ($, e, next) => {
+    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    if (!cfg.noteLongCommands || res.deny !== undefined || typeof e.command !== 'string') return res
+    const note = noteLongCommand(runNotes, loopKey(e.agentId), e.tool, e.command)
+    return note ? { ...res, context: [...(res.context ?? []), note] } : res
+  }).catch(($, e, next) => next(e))
+
   on('classic.PostToolUse', { tool_name: [...LABEL_GUARD_TOOLS] }, async ($, e, next) => {
     const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
     return cfg.guardToolLabelLanguage
@@ -219,6 +229,7 @@ export function register(on: On): void {
 
   on('classic.SessionStart', async ($, e, next) => {
     const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
+    allowSlowHint(runNotes, loopKey(e.agent_id))
     if (!e.agent_id && e.source !== 'resume' && e.source !== 'fork') {
       ruleTracker.isPromptFresh = true
       if (e.source === 'compact') await saveRules($, selectRuleSections(cfg, await $.session.model()))
