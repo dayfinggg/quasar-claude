@@ -71,6 +71,8 @@
   "stripAutoModeBashFirst": true,
   "serializeSlowCommandHint": true,
   "noteLongCommands": true,
+  "cutLongWaits": true,
+  "noteBackgroundJobs": true,
   "guardShellFileOps": true,
   "keepCheckExitCode": true,
   "guardToolLabelLanguage": true,

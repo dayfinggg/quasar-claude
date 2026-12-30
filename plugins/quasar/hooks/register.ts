@@ -25,8 +25,16 @@ import {
   recordSubmittedPromptScript,
 } from './label-guard.js'
 import { createRuleTracker, saveRules, takeOutdatedRules } from './rule-refresh.js'
-import { allowSlowHint, createRunNotes, isRepeatedSlowHint, loopKey, noteLongCommand } from './run-notes.js'
-import { evaluateShellCommand, keepCheckExitCode } from './shell-guard.js'
+import {
+  allowSlowHint,
+  createRunNotes,
+  cutWaitTimeout,
+  isRepeatedSlowHint,
+  loopKey,
+  noteBackgroundJob,
+  noteLongCommand,
+} from './run-notes.js'
+import { evaluateShellCommand, isLongWait, keepCheckExitCode } from './shell-guard.js'
 import { recallSkills, rememberSkill, replaceEngineCopy, type RenderedSkills } from './skill-memory.js'
 
 const POST_COMPACT_SKILL_NOTE =
@@ -74,6 +82,9 @@ function selectSubagentContext(cfg: TrimConfig, agentType?: string): string | nu
   if (agentType === 'fork') return cfg.forkSubagentContext ?? cfg.subagentContext
   return cfg.subagentContext
 }
+
+const isInBackground = (result: unknown): boolean =>
+  typeof result === 'object' && result !== null && 'backgroundTaskId' in result && Boolean(result.backgroundTaskId)
 
 function appendAdditionalContext<R extends { readonly additionalContext?: string[] }>(
   res: R,
@@ -201,10 +212,16 @@ export function register(on: On): void {
   }).catch(($, e, next) => next(e))
 
   on('tool.call', { tool: ['PowerShell', 'Bash'] }, async ($, e, next) => {
-    const [cfg, res] = await Promise.all([loadConfig($, configCache), next(e)])
-    if (!cfg.noteLongCommands || res.deny !== undefined || typeof e.command !== 'string') return res
-    const note = noteLongCommand(runNotes, loopKey(e.agentId), e.tool, e.command)
-    return note ? { ...res, context: [...(res.context ?? []), note] } : res
+    const cfg = await loadConfig($, configCache)
+    const isWait = isLongWait(e.tool, e.command)
+    const isCut = cfg.cutLongWaits && isWait && !e.run_in_background && !e.agentId
+    const res = await next(isCut ? { ...e, timeout: cutWaitTimeout(e.timeout) } : e)
+    if (res.deny !== undefined) return res
+    const notes = [
+      cfg.noteLongCommands ? noteLongCommand(runNotes, loopKey(e.agentId), e.tool, e.command) : null,
+      cfg.noteBackgroundJobs && isInBackground(res.result) ? noteBackgroundJob(e.command, isWait, isCut) : null,
+    ].filter((note) => note !== null)
+    return notes.length > 0 ? { ...res, context: [...(res.context ?? []), ...notes] } : res
   }).catch(($, e, next) => next(e))
 
   on('classic.PostToolUse', { tool_name: [...LABEL_GUARD_TOOLS] }, async ($, e, next) => {

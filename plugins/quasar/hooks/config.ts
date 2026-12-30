@@ -13,6 +13,8 @@ type BoolFlags = {
   readonly stripAutoModeBashFirst: boolean
   readonly serializeSlowCommandHint: boolean
   readonly noteLongCommands: boolean
+  readonly cutLongWaits: boolean
+  readonly noteBackgroundJobs: boolean
   readonly guardShellFileOps: boolean
   readonly keepCheckExitCode: boolean
   readonly guardToolLabelLanguage: boolean
@@ -172,6 +174,8 @@ export function parseRawConfig(raw: string): RawConfig {
     stripAutoModeBashFirst: optBool(d.stripAutoModeBashFirst, 'stripAutoModeBashFirst') ?? false,
     serializeSlowCommandHint: optBool(d.serializeSlowCommandHint, 'serializeSlowCommandHint') ?? false,
     noteLongCommands: optBool(d.noteLongCommands, 'noteLongCommands') ?? false,
+    cutLongWaits: optBool(d.cutLongWaits, 'cutLongWaits') ?? false,
+    noteBackgroundJobs: optBool(d.noteBackgroundJobs, 'noteBackgroundJobs') ?? false,
     guardShellFileOps: optBool(d.guardShellFileOps, 'guardShellFileOps') ?? false,
     keepCheckExitCode: optBool(d.keepCheckExitCode, 'keepCheckExitCode') ?? false,
     guardToolLabelLanguage: optBool(d.guardToolLabelLanguage, 'guardToolLabelLanguage') ?? false,
@@ -247,6 +251,8 @@ export async function readConfig($: CoreEngineInterface): Promise<TrimConfig> {
     stripAutoModeBashFirst: p.stripAutoModeBashFirst,
     serializeSlowCommandHint: p.serializeSlowCommandHint,
     noteLongCommands: p.noteLongCommands,
+    cutLongWaits: p.cutLongWaits,
+    noteBackgroundJobs: p.noteBackgroundJobs,
     guardShellFileOps: p.guardShellFileOps,
     keepCheckExitCode: p.keepCheckExitCode,
     guardToolLabelLanguage: p.guardToolLabelLanguage,

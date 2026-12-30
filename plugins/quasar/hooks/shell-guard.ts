@@ -329,13 +329,15 @@ function stripBashHeredocs(command: string): string {
     .join('\n')
 }
 
-function findCloseParen(src: string, open: number): number {
+function findClose(src: string, open: number): number {
+  const opener = src[open]
+  const closer = opener === '{' ? '}' : ')'
   let depth = 0
   for (let i = open; i < src.length; i += 1) {
     const ch = src[i]
     if (ch === "'" || ch === '"') i = skipPsQuoted(src, i)
-    else if (ch === '(') depth += 1
-    else if (ch === ')' && --depth === 0) return i
+    else if (ch === opener) depth += 1
+    else if (ch === closer && --depth === 0) return i
   }
   return -1
 }
@@ -400,7 +402,7 @@ function tokenizePs(src: string): string[] {
       tokens.push(src.slice(i, end))
       i = end
     } else if (ch === '(' || (ch === '@' && src[i + 1] === '(')) {
-      const close = findCloseParen(src, ch === '@' ? i + 1 : i)
+      const close = findClose(src, ch === '@' ? i + 1 : i)
       const end = close === -1 ? src.length : close + 1
       tokens.push(src.slice(i, end))
       i = end
@@ -472,7 +474,7 @@ function extractLoopSource(stmt: string): string | null {
   const fe = /\bforeach\s*\(/i.exec(stmt)
   if (fe) {
     const open = fe.index + fe[0].length - 1
-    const close = findCloseParen(stmt, open)
+    const close = findClose(stmt, open)
     const inner = close !== -1 ? stmt.slice(open + 1, close).trim() : ''
     return /^\$\w+\s+in\s+([\s\S]+)$/i.exec(inner)?.[1]?.trim() ?? null
   }
@@ -780,6 +782,49 @@ export function countSteps(tool: GuardedShellTool, command: string, depth = 0): 
     steps += inner ? Math.max(1, countSteps('Bash', inner, depth + 1)) : 1
   }
   return steps
+}
+
+const BASH_LOOP_TOKEN =
+  /(?<poll>\b(?:while|until)\s+sleep\b)|(?<wait>\b(?:while|until)\b(?!\s+(?:IFS=\S*\s+)?read\b)|\bfor\s+(?:\w+\s+in\s+\\?(?:\$\(\s*seq\b|`\s*seq\b|\{\d+\.\.)|\(\())|(?<work>\bwhile\b|\bfor\s+\w+\s+in\b)|(?<=[;&\n]\s{0,40})(?<edge>do|done)\b|(?<pause>\bsleep\s+["'\\]{0,2}[\d$.])/g
+const PS_WAIT_LOOP =
+  /\b(?:while|for)\s*\(|\bforeach\s*\(\s*\$\w+\s+in\s+\(?\d+\.\.|\bdo\s*\{|\b\d+\.\.\$?\w+\s*\|\s*(?:ForEach-Object|%)\s*\{/gi
+const PS_PAUSE = /\b(?:Start-)?Sleep\b/i
+const FIXED_PAUSE = /\bsleep(?:\s+-(?:Seconds|s))?\s+(\d+)(?:s|([mh]))?\b/gi
+const LONG_PAUSE_SECONDS = 90
+
+function hasBashWaitLoop(command: string): boolean {
+  const loops: { readonly isWait: boolean; isOpen: boolean }[] = []
+  for (const { groups } of command.matchAll(BASH_LOOP_TOKEN)) {
+    const top = loops.at(-1)
+    if (groups?.poll) return true
+    if (groups?.wait || groups?.work) loops.push({ isWait: groups.wait !== undefined, isOpen: false })
+    else if (groups?.pause && loops.some((loop) => loop.isWait && loop.isOpen)) return true
+    else if (groups?.edge === 'do' && top) top.isOpen = true
+    else if (groups?.edge === 'done' && top?.isOpen) loops.pop()
+  }
+  return false
+}
+
+function hasPsWaitLoop(command: string): boolean {
+  const code = stripQuoted(stripPsHeredocs(command), false)
+  if (!PS_PAUSE.test(code)) return false
+  for (const m of code.matchAll(PS_WAIT_LOOP)) {
+    const paren = m[0].endsWith('{') ? -1 : m.index + m[0].indexOf('(')
+    const head = paren === -1 ? m.index + m[0].length - 1 : findClose(code, paren)
+    const open = head === -1 ? -1 : code.indexOf('{', head)
+    const end = open === -1 ? -1 : findClose(code, open)
+    if (end === -1) return false
+    if (PS_PAUSE.test(code.slice(open, end))) return true
+  }
+  return false
+}
+
+export function isLongWait(tool: GuardedShellTool, command: string): boolean {
+  if (!/\bsleep\b/i.test(command)) return false
+  for (const m of command.matchAll(FIXED_PAUSE)) {
+    if (m[2] || Number(m[1]) >= LONG_PAUSE_SECONDS) return true
+  }
+  return hasBashWaitLoop(command) || (tool === 'PowerShell' && hasPsWaitLoop(command))
 }
 
 export function evaluateShellCommand(tool: GuardedShellTool, command: string): ShellGuardVerdict {
