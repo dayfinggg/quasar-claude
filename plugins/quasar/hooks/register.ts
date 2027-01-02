@@ -34,7 +34,7 @@ import {
   noteBackgroundJob,
   noteLongCommand,
 } from './run-notes.js'
-import { evaluateShellCommand, isLongWait, keepCheckExitCode } from './shell-guard.js'
+import { evaluateShellCommand, findWait, keepCheckExitCode } from './shell-guard.js'
 import { recallSkills, rememberSkill, replaceEngineCopy, type RenderedSkills } from './skill-memory.js'
 
 const POST_COMPACT_SKILL_NOTE =
@@ -213,13 +213,13 @@ export function register(on: On): void {
 
   on('tool.call', { tool: ['PowerShell', 'Bash'] }, async ($, e, next) => {
     const cfg = await loadConfig($, configCache)
-    const isWait = isLongWait(e.tool, e.command)
-    const isCut = cfg.cutLongWaits && isWait && !e.run_in_background && !e.agentId
-    const res = await next(isCut ? { ...e, timeout: cutWaitTimeout(e.timeout) } : e)
+    const wait = findWait(e.tool, e.command)
+    const isCut = cfg.cutLongWaits && wait !== null && !e.run_in_background && !e.agentId
+    const res = await next(isCut ? { ...e, timeout: cutWaitTimeout(wait, e.timeout) } : e)
     if (res.deny !== undefined) return res
     const notes = [
       cfg.noteLongCommands ? noteLongCommand(runNotes, loopKey(e.agentId), e.tool, e.command) : null,
-      cfg.noteBackgroundJobs && isInBackground(res.result) ? noteBackgroundJob(e.command, isWait, isCut) : null,
+      cfg.noteBackgroundJobs && isInBackground(res.result) ? noteBackgroundJob(e.command, wait, isCut) : null,
     ].filter((note) => note !== null)
     return notes.length > 0 ? { ...res, context: [...(res.context ?? []), ...notes] } : res
   }).catch(($, e, next) => next(e))

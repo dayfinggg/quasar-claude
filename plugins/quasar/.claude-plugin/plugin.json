@@ -1,6 +1,6 @@
 {
   "name": "quasar",
-  "version": "1.1.28",
+  "version": "1.1.29",
   "description": "Trims startup context noise, routes subagents by task and cost, enforces native file tools, and provides seven domain skills.",
   "author": {
     "name": "dayfinggg"

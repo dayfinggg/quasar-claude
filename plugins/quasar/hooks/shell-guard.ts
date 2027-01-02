@@ -40,11 +40,11 @@ const PS_CMDLET_SRC = new RegExp(
   'i',
 )
 const PS_STDOUT_PIPE =
-  /\b(?:Invoke-WebRequest|Invoke-RestMethod|iwr|irm|curl(?:\.exe)?|wget|ssh|git|gh|claude|agy|python3?|py|node|bun|npm|pnpm|yarn|pytest|dotnet|cargo|go|tsc|eslint|rg|pg_dump|mysqldump|reg|docker|Get-Process|Get-Service|Get-NetTCPConnection|Get-CimInstance|Select-String|Measure-Object|Format-Table|ConvertTo-Json|Out-String)\b(?:[^\r\n;|&]|&(?!&))*\|\s*(?:Out-File|Set-Content|Add-Content|sc|ac)\b/i
+  /\b(?:Invoke-WebRequest|Invoke-RestMethod|iwr|irm|curl(?:\.exe)?|wget|ssh|git|gh|claude|agy|python3?|py|node|bun|npm|pnpm|yarn|pytest|dotnet|cargo|go|tsc|eslint|rg|pg_dump|mysqldump|reg|docker|Get-Process|Get-Service|Get-NetTCPConnection|Get-CimInstance|Select-String|Measure-Object|Format-Table|ConvertTo-Json|Out-String)\b(?:[^\r\n;&]|&(?!&))*\|\s*(?:Out-File|Set-Content|Add-Content|sc|ac)\b/i
 const PS_PIPE_PATCH =
   /\b(?:Get-Content|gc)\b(?:[^\r\n;|&]|&(?!&))*\|\s*(?:Set-Content|Out-File|Add-Content|sc|ac)\b/i
 const PS_READ_EXEMPT =
-  /(?:Contains|Replace)\s*\(\s*['"]`r|\b(?:CRLF|BOM)\b|\[(?:System\.)?Text\.Encoding\]|ReadAllBytes|FromBase64String|ConvertFrom-Json|Import-Csv|Import-Clixml|\|\s*(?:ssh|Measure-Object)\b/i
+  /(?:Contains|Replace)\s*\(\s*['"]`r|\b(?:CRLF|BOM)\b|\[(?:System\.)?Text\.Encoding\]|ReadAllBytes|FromBase64String|ConvertFrom-Json|Import-Csv|Import-Clixml|\.Substring\(\s*0\s*,\s*\d{1,4}\s*\)|\|\s*(?:ssh|Measure-Object)\b/i
 const PS_EXEMPT_FILE = /(?:^|[\\/])\.env(?:\.[\w-]+)?$|\.(?:log|jsonl|out|err)$/i
 const PS_LOOP_READ =
   /(?:\bforeach\s*\((?:[^()]|\([^()]*\))+\)|ForEach-Object(?:\s+-Process)?|\|\s*%|\.ForEach\s*\()\s*\{(?:\s*(?:cat|type)\s+(?!=)|[^}]*(?:\b(?:Get-Content|gc)\b|[;{|(\r\n]\s*(?:cat|type)\s+(?!=)|\[(?:System\.)?IO\.File\]::Read(?:AllText|AllLines|Lines)\b))/is
@@ -74,6 +74,8 @@ const BASH_LOOP_EXEMPT =
   /\bsleep\s+[\d.]|\.env(?:\.\w+)?\b|\.log\b|\.jsonl\b|\bwc\s+-[lwc]|\/proc\/|\/sys\/|\bssh\b|\bdocker\b|\bcurl\b|\bgh\s+api\b|\bpdftotext\b|\bgrep\s+-q\b/i
 const BASH_AGGREGATOR_PIPE =
   /\|\s*(?:wc|sort|uniq|sha(?:1|256|512)sum|md5sum|cksum|base64|tr|grep|egrep|fgrep|rg|jq|yq|awk|python3?|node|ssh|xargs)\b/i
+const BASH_LOOP_HARMLESS_READ =
+  /\b(?:(?:cat|head|tail|nl)\b[^|;&\r\n]*\|\s*(?:timeout\s+\S+\s+)?(?:wc|sort|uniq|sha(?:1|256|512)sum|md5sum|grep|egrep|fgrep|rg|jq|yq|awk|python3?|node|ssh|bash|sh|xargs)|(?:head|tail)\s+-(?:n\s*)?(?:[12]?\d|30)(?!\d)[^|;&\r\n]*)/gi
 const BASH_READ_FLAGS = '(?:--\\s+|-[a-zA-Z]+\\d*\\s+(?:\\+?\\d+\\s+)?|[-+]\\d+\\s+)*'
 const BASH_MULTI_READ = new RegExp(
   `(?:^|[;&|\\r\\n]\\s*)(?:cat|head|tail|nl)\\s+${BASH_READ_FLAGS}(?:${BASH_SRC_TOK}\\s+)+${BASH_SRC_TOK}(\\s*(?:$|2>&1|[;&|\\r\\n].*))`,
@@ -199,6 +201,19 @@ function stripQuoted(src: string, bash: boolean): string {
       continue
     }
     out += ch
+  }
+  return out
+}
+
+function blankQuoted(src: string): string {
+  let out = ''
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i] ?? ''
+    out += ch
+    if (ch !== "'" && ch !== '"') continue
+    const end = skipPsQuoted(src, i)
+    if (end > i) out += `${' '.repeat(end - i - 1)}${ch}`
+    i = Math.max(i, end)
   }
   return out
 }
@@ -452,6 +467,8 @@ function isNonUtf8PsOp(noComments: string, code: string): boolean {
 
 function isExemptExpr(expr: string): boolean {
   const tokens = tokenizePs(unwrap(expr))
+  const filterAt = tokens.findIndex((t) => /^-(?:Filter|Include)$/i.test(t))
+  if (filterAt !== -1 && isExemptFile(tokens[filterAt + 1] ?? '')) return true
   if (tokens.includes(',')) {
     const groups: string[][] = [[]]
     for (const tok of tokens) {
@@ -637,7 +654,7 @@ function evaluatePowerShell(command: string): ShellGuardVerdict {
     }
     const gci = PS_GCI_PIPE_GC.exec(noComments)
     if (gci?.[1] && !isExemptExpr(gci[1])) return DENY_PS_READ
-    for (const m of noComments.matchAll(/(?:^|[;&|(\r\n]\s*)(?:Get-Content|gc|cat|type)\b/gi)) {
+    for (const m of blankQuoted(noComments).matchAll(/(?:^|[;&|(\r\n]\s*)(?:Get-Content|gc|cat|type)\b/gi)) {
       const after = noComments.slice(m.index + m[0].length)
       if (/^\s*=/.test(after)) continue
       const paths = collectGcPaths(after)
@@ -656,12 +673,8 @@ function evaluatePowerShell(command: string): ShellGuardVerdict {
 
 function hasBashReadLoop(rawStmt: string, codeStmt: string): boolean {
   if (BASH_LOOP_EXEMPT.test(rawStmt)) return false
-  for (const m of codeStmt.matchAll(BASH_FOR_LOOP)) {
-    if (m[1] && BASH_LOOP_READER.test(m[1])) return true
-  }
-  for (const m of codeStmt.matchAll(BASH_WHILE_LOOP)) {
-    if (m[1] && BASH_LOOP_READER.test(m[1])) return true
-  }
+  const loops = [...codeStmt.matchAll(BASH_FOR_LOOP), ...codeStmt.matchAll(BASH_WHILE_LOOP)]
+  if (loops.some(([, body = '']) => BASH_LOOP_READER.test(body.replace(BASH_LOOP_HARMLESS_READ, '')))) return true
   return BASH_FIND_EXEC_READ.test(codeStmt)
 }
 
@@ -791,6 +804,11 @@ const PS_WAIT_LOOP =
 const PS_PAUSE = /\b(?:Start-)?Sleep\b/i
 const FIXED_PAUSE = /\bsleep(?:\s+-(?:Seconds|s))?\s+(\d+)(?:s|([mh]))?\b/gi
 const LONG_PAUSE_SECONDS = 90
+const LEADING_PAUSE =
+  /^\s*(?:(?:cd|Set-Location)\s+(?:"[^"]*"|'[^']*'|[^\s;&]+)\s*(?:&&|[;\r\n])\s*)?(?:Start-)?Sleep(?:\s+-(?:Seconds|s))?\s+(\d+)s?\s*(?:&&|[;\r\n])\s*\S/i
+const BLIND_PAUSE_SECONDS = 20
+
+export type WaitKind = 'pause' | 'loop'
 
 function hasBashWaitLoop(command: string): boolean {
   const loops: { readonly isWait: boolean; isOpen: boolean }[] = []
@@ -819,12 +837,13 @@ function hasPsWaitLoop(command: string): boolean {
   return false
 }
 
-export function isLongWait(tool: GuardedShellTool, command: string): boolean {
-  if (!/\bsleep\b/i.test(command)) return false
+export function findWait(tool: GuardedShellTool, command: string): WaitKind | null {
+  if (!/\bsleep\b/i.test(command)) return null
+  if (Number(LEADING_PAUSE.exec(command)?.[1] ?? 0) >= BLIND_PAUSE_SECONDS) return 'pause'
   for (const m of command.matchAll(FIXED_PAUSE)) {
-    if (m[2] || Number(m[1]) >= LONG_PAUSE_SECONDS) return true
+    if (m[2] || Number(m[1]) >= LONG_PAUSE_SECONDS) return 'loop'
   }
-  return hasBashWaitLoop(command) || (tool === 'PowerShell' && hasPsWaitLoop(command))
+  return hasBashWaitLoop(command) || (tool === 'PowerShell' && hasPsWaitLoop(command)) ? 'loop' : null
 }
 
 export function evaluateShellCommand(tool: GuardedShellTool, command: string): ShellGuardVerdict {
